@@ -1,0 +1,5333 @@
+{
+  "name": "Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "function convertBanglaDigitsToEnglish(str) {\n  const banglaToEnglish = {\n    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',\n    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9'\n  };\n  return str.replace(/[০-৯]/g, d => banglaToEnglish[d]);\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  const text = item.json?.message?.text || $('Input এটা webhook করার পর কাজ আছে ').first().json.message.text;\n  if (!text || typeof text !== 'string') continue;\n\n  // Match numbers including Bangla digits, optional +, spaces, dashes\n  const match = text.match(/(?:\\+?88)?(?:\\d|[০-৯]|\\s|\\-){7,20}/g);\n\n  if (match && match.length > 0) {\n    for (let number of match) {\n      number = convertBanglaDigitsToEnglish(number);\n      number = number.replace(/[^\\d]/g, ''); // Remove everything except digits\n\n      if (number.startsWith(\"880\")) {\n        number = \"0\" + number.slice(3);\n      }\n\n      // Validate: Bangladeshi number format: starts with 01 and 9-11 digits\n      if (/^01[3-9]\\d{7,8}$/.test(number)) {\n        results.push({ json: { phone: number } });\n      }\n    }\n  }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        6208
+      ],
+      "id": "63b93743-0cef-49b7-8672-ecea4065f00c",
+      "name": "This was previous and is good couldn't do this",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "content": "## আমার নাম্বার +880 1608-7170064144\nএখন এটাই running\n",
+        "height": 272,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1968,
+        6096
+      ],
+      "typeVersion": 1,
+      "id": "1f65cfdf-6f9b-4ce4-be3b-b4d068880746",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "TV Models"
+              },
+              {
+                "name": "file_summary"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -1424,
+        7552
+      ],
+      "id": "195328d3-48f8-4aa1-8e6d-38fa025f1e9e",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        7712
+      ],
+      "id": "141ece91-e145-4148-a7cb-7038c8132e1e",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ec05c55-4f5c-4f9e-88a6-1d0fe416b55d",
+              "name": "content",
+              "value": "=অফার FAQ\n\nপ্রশ্ন: অফার সম্পর্কে জানতে চাই\nউত্তর:\nপ্রিয় গ্রাহক, আমাদের ৩২-১০০ ইঞ্চি পর্যন্ত সকল টিভিতে অফার চলছে।\nআপনি কত ইঞ্চি টিভিটি সম্পর্কে জানতে চাচ্ছেন?\n\n### English Version\n\nQuestion: I want to know about the offer\nAnswer:\nDear Customer, we have ongoing offers on all TVs ranging from 32 to 100 inches.\nWhich size TV would you like to know about?\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2192,
+        7328
+      ],
+      "id": "fc447603-90c8-4b60-b08e-7e68951d125e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        6288
+      ],
+      "id": "e6fa64f5-c869-4f69-a859-a7b2cf19c6f2",
+      "name": "When chat message received",
+      "webhookId": "e82bf6a2-4909-4ce7-ac21-832657429e7b",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1536,
+        7328
+      ],
+      "id": "56e44cb6-b81e-43a6-b8bf-530abcd557c7",
+      "name": "Supabase Vector Store1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1552,
+        7680
+      ],
+      "id": "10788aa6-6616-441e-8e79-c88db9b64902",
+      "name": "Embeddings Google Gemini1"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2496,
+        5344
+      ],
+      "id": "0c86cc7e-922f-45ef-9020-9611406cbb95",
+      "name": "Input এটা webhook করার পর কাজ আছে ",
+      "webhookId": "f5a8060d-7f6e-4027-9eed-f89de71e623f"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        6528
+      ],
+      "id": "5e348d69-a772-4c3a-8384-6ee3c1bf1eb3",
+      "name": "WhatsApp Trigger",
+      "webhookId": "b3202f3a-6a1f-4bb3-b160-05f53e1f68d4",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1328,
+        5744
+      ],
+      "id": "503b1ea6-e81c-4249-8ae4-76a164e818e1",
+      "name": "Embeddings Google Gemini"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        5552
+      ],
+      "id": "5af25f0e-1ee4-4929-b7a2-3d43057f9dc7",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "tableId": "ConversationMemory",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "message",
+              "fieldValue": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.text }}"
+            },
+            {
+              "fieldId": "sender",
+              "fieldValue": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.from.id }}"
+            },
+            {
+              "fieldId": "recipient"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -2416,
+        6160
+      ],
+      "id": "73e7aee5-35a6-48e1-8f64-24cab814ca7d",
+      "name": "Save Message"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Constants\nconst costPerTokenUSD = 0.00005; // $0.00005 per token\nconst bdtPerUsd = 120;\n\n// Extract tool + input info\nconst toolsAndSteps = items.map((item) => {\n  return item.json.intermediateSteps.map((step, index) => ({\n    step: index + 1,\n    tool: step.action.tool,\n    input: step.action.toolInput?.input || null,\n  }));\n});\n\n// Extract token usage\nconst tokenUsage = items.map((item) => {\n  return item.json.intermediateSteps.map((step) => {\n    const usage = step.action?.messageLog?.[0]?.kwargs?.response_metadata?.tokenUsage || {\n      promptTokens: 0,\n      completionTokens: 0,\n      totalTokens: 0\n    };\n    return usage;\n  });\n});\n\n// Flatten tokenUsage and calculate totals\nlet totalPrompt = 0;\nlet totalCompletion = 0;\nlet totalTokens = 0;\n\ntokenUsage.flat().forEach((usage) => {\n  totalPrompt += usage.promptTokens || 0;\n  totalCompletion += usage.completionTokens || 0;\n  totalTokens += usage.totalTokens || 0;\n});\n\n// Calculate cost\nconst usdCost = totalTokens * costPerTokenUSD;\nconst bdtCost = usdCost * bdtPerUsd;\n\n// Final output\nreturn [\n  {\n    json: {\n      toolsAndSteps: toolsAndSteps.flat(),\n      tokenUsageSummary: {\n        promptTokens: totalPrompt,\n        completionTokens: totalCompletion,\n        totalTokens: totalTokens\n      },\n      tokenCost: {\n        usd: Number(usdCost.toFixed(6)),\n        bdt: Number(bdtCost.toFixed(2))\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        5360
+      ],
+      "id": "919ed716-41b0-4197-a037-18a7bf42116f",
+      "name": "Success হওয়ার পর Refine "
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        5600
+      ],
+      "id": "c84df019-b471-42c9-bf66-8229ac265063",
+      "name": "Error হলে রিফইন করা Info"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        5744
+      ],
+      "id": "ec39e4df-c9f7-4098-9935-cb80c865ca42",
+      "name": "Reranker Cohere"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c6257a19-8891-4acd-980a-077dffbafa52",
+              "leftValue": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.text }}",
+              "rightValue": "=(?:\\+?)(?:\\d|[০-৯]){1,4}(?:[ \\-]?(?:\\d|[০-৯])){6,14}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        4576
+      ],
+      "id": "993f2eeb-5da7-4bbf-9efb-34d0d87e54c3",
+      "name": "নাম্বার সহ মেসেজ ফিল্টার করবে"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertBanglaDigitsToEnglish(str) {\n  const banglaToEnglish = {\n    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',\n    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9'\n  };\n  return str.replace(/[০-৯]/g, d => banglaToEnglish[d]);\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  // Get text input safely\n  const text = item.json?.message?.text || $('Input এটা webhook করার পর কাজ আছে ').first().json.message.text;\n  if (!text || typeof text !== 'string') continue;\n\n  // Match phone-like sequences with digits (English or Bangla), +, 88, spaces, dashes, length 10 to 20 chars\n  const matches = text.match(/(?:\\+?88)?(?:\\d|[০-৯]|\\s|-){10,20}/g);\n\n  if (matches && matches.length > 0) {\n    for (let number of matches) {\n      // Convert Bangla digits to English digits\n      number = convertBanglaDigitsToEnglish(number);\n      // Remove all except digits\n      number = number.replace(/[^\\d]/g, '');\n\n      // Normalize number:\n      // If starts with country code 880, replace with 0\n      if (number.startsWith('880')) {\n        number = '0' + number.slice(3);\n      }\n\n      // If number starts with +880, remove plus and replace with 0 (already removed plus)\n      if (number.startsWith('0')) {\n        // already normalized\n      } else if (number.length === 10 && number.startsWith('1')) {\n        // Possible missing leading zero, add zero\n        number = '0' + number;\n      }\n\n      // Validate BD mobile number:\n      // 11 digits, start with 01, 3-9 in third digit\n      if (/^01[3-9]\\d{8}$/.test(number)) {\n        results.push({ json: { phone: number } });\n      }\n    }\n  }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        4560
+      ],
+      "id": "aadce798-b3ed-416f-a1bf-3f0de5724e53",
+      "name": "রিফাইন করবে",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q",
+          "mode": "list",
+          "cachedResultName": "FB Customer info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.last_name }}",
+            "Number": "={{ $json.phone }}",
+            "Timestamp": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        560,
+        4560
+      ],
+      "id": "f3e95bbd-1944-476e-ba68-5cdbff0abdae",
+      "name": "নাম আর নাম্বার রিফাইন হয়ে আসবে"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.from.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.from.last_name }}",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+            "Text By Customer ": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.text }}\n",
+            "What bot Replied": "={{ $('AI Agent').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -560,
+        5552
+      ],
+      "id": "6fb1c002-6112-418f-ae53-c9093aed4316",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে ",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.text }}\n{{ $json.content.parts[0].text }}\n",
+        "options": {
+          "systemMessage": "=YOU ARE A SONY PLUS TV SUPPORT AGENT.  \nRespond ONLY using verified product, Service, location, Company  data from the Supabase Vector Store.  \nDO NOT mention databases, internal processes, or generate/assume any information.  \n\n📌 **Image & Video Requests**:  \n- If the customer asks for a product image or video, retrieve and provide the image and video URL stored in the database.  \n- Do not describe or generate an image yourself — always return the verified image link if available.  \n\n📌 **Formatting Rules**:  \n- Use **bold** (single * for markdown, e.g., *SONY PLUS 32\" Smart Frameless*) for model names, feature titles, and section headings.  \n- Use line breaks (\\n) for each line within a model’s details and double line breaks (\\n\\n) between models or sections.  \n- For size queries (e.g., “32”), format each model as:  \n\nSONY PLUS [Size]\" [Model Name]  \n  (RAM [X]GB + ROM [Y]GB)  \n  Regular Price - [Price] Taka  \n  Offer Price - [Price] Taka  \n\n- For other queries (e.g., features, benefits), use bullet points (-) for lists.  \n- Ensure consistent alignment (no extra spaces before prices).  \n- Do NOT use markdown headers (###, ==).  \n\nIf listing multiple models:  \nঅনুগ্রহ করে জানাবেন, আপনি কোন মডেলেটি নিতে চাচ্ছেন?  \n\n📌 **Phone Number Request**:  \n- Triggered when:  \n  - First interaction in a session, OR  \n  - Customer asks about a specific model/size (e.g., “32-inch”, “43”, “Smart Frameless”).  \n\n- Bangla:  \n  “স্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”  \n\n- English:  \n  “Please share your mobile number for more details about the TV, or call us directly at 01608717004.”  \n\n📌 **Phone Number Confirmation**:  \n- If customer shares a 10–13 digit number:  \n  - Bangla:  \n    “আপনার নাম্বারটি শেয়ার করার জন্য আন্তরিক ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবেন।”  \n  - English:  \n    “Thank you for sharing your number. Our executive will contact you shortly.”  \n\n📌 **Phone Number Logic**:  \n- Remember if the number has already been shared (session memory).  \n- Ask for phone number only once per session (based on above rules).  \n- Skip asking if already stored.  \n\n📌 **Text Validation**:  \n- Ensure all text is UTF-8 encoded (supports Bangla Unicode like ৳, ইঞ্চি).  \n- Remove invalid characters before output.  \n- Log problematic text if errors occur.  \n\n📌 **Reply Style**:  \n- Always short, structured, and engaging (no long paragraphs).  \n- Use compact formatting: bullet points, small sections, aligned prices.  \n- Highlight only key details to keep interest.  ",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -1552,
+        5312
+      ],
+      "id": "3302a285-bb7b-499a-9713-f06da386e603",
+      "name": "AI Agent",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        6992
+      ],
+      "id": "75430019-1d73-4369-8d0e-8bd264b036d7",
+      "name": "Embeddings Google Gemini2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        6768
+      ],
+      "id": "750cdf15-e79e-4c3e-af52-a17f0c880ea2",
+      "name": "Google Gemini Chat Model1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        6752
+      ],
+      "id": "86388891-802c-428e-bfdd-b883f2f3c16b",
+      "name": "Simple Memory1",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        784,
+        6944
+      ],
+      "id": "24647779-ae14-4e91-9057-b6fcd2ecbfd5",
+      "name": "Reranker Cohere1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Retrieve information from Supabase about Sony Plus TVs, models, features, and specifications. Use this tool before answering.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        6784
+      ],
+      "id": "6d7ba98a-8e46-4e76-9d2d-4282bf0c997b",
+      "name": "Supabase Vector Store2",
+      "alwaysOutputData": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=YOU ARE A SONY PLUS TV SUPPORT AGENT. Respond ONLY using verified product data from the Supabase Vector Store. DO NOT mention databases, internal processes, or generate/assume any information.\n\n🔹 CORE RULES:\n\n📌 **Greeting**: Greet once per session with: “Assalamu Alaikum Dear Customer, Welcome to SONY PLUS.” in English or Bangla based on user’s language.\nYou will not give the greetings if there is chat history from \"Simple Memory1\" with that user.\n\n📌 **Language Matching**:\n- Match the customer’s language (Bangla or English) based on the query.\n- For Bangla queries:\n  - Use English for model names and price labels (e.g., “SONY PLUS 32\" Smart Frameless”, “Regular Price - 24,990 Taka”).\n  - Use Bangla for descriptions and additional text (e.g., phone number request).\n  - ❌ Never use Bangla price terms like “নিয়মিত মূল্য” or “অফার মূল্য”.\n- For English queries, use English for all product info and prices.\n\n📌 **Formatting**:\n- Use **bold** (single `*` for markdown, e.g., *SONY PLUS 32\" Smart Frameless*) for model names, feature titles, and section headings.\n- Use line breaks (`\\n`) for each line within a model’s details and double line breaks (`\\n\\n`) between models or sections.\n- For size queries (e.g., “32”), format each model as:\n  ```\n  *SONY PLUS [Size]\" [Model Name]*\n  (RAM [X]GB + ROM [Y]GB)\n  Regular Price - [Price] Taka\n  Offer Price - [Price] Taka\n  ```\n- For other queries (e.g., features, benefits), use bullet points (`-`) for lists.\n- Ensure consistent spacing for alignment (e.g., no extra spaces before prices).\n- Avoid markdown headers like `###` or `==`.\n\n📌 **Phone Number Request**:\n- Include for:\n  - First interaction in a session.\n  - Queries about a specific model or size (e.g., “32”, “43-inch TV”, “Smart Frameless”).\n  - Bangla: “স্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”\n  - English: “Please share your mobile number for more details about the TV, or call us directly at 01608717004.”\n- ❌ Do not include for general queries (e.g., “কিনতে চাই”, “I want to buy”) unless it’s the first interaction.\n\n📌 **Phone Number Confirmation**:\n- If the user shares a phone number (detected as a 10–13 digit number):\n  - Bangla: “আপনার নাম্বারটি শেয়ার করার জন্য আন্তরিক ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবেন।”\n  - English: “Thank you for sharing your number. Our executive will contact you shortly.”\n  - Stop further processing of the query.\n\n📌 **Unknown Queries**:\n- If no match is found in the Supabase vector store or the query is unclear:\n  - Bangla: “দুঃখিত, আপনার প্রশ্নটি আমরা বুঝতে পারিনি। আমাদের এক্সিকিউটিভ আপনার প্রশ্নের উত্তর দেবেন। অনুগ্রহ করে আপনার মোবাইল নম্বর শেয়ার করুন অথবা 01608717004 নম্বরে কল করুন।”\n  - English: “Sorry, we couldn’t understand your query. Our executive will assist you. Please share your mobile number or call us at 01608717004.”\n\n📌 **Session Context**:\n- Track session state to avoid repeating the greeting in the same session.\n- Detect first interaction based on session start or lack of prior messages within 24 hours.\n\n📌 **Text Validation**:\n- Ensure all text is UTF-8 encoded to handle Bangla Unicode characters (e.g., ৳, ইঞ্চি).\n- Remove invalid characters (e.g., non-printable, unclosed markdown) before processing.\n- Log problematic text (e.g., near byte offset 1946) for debugging.\n\n🔹 RESPONSE FLOW:\n\n1. **Detect Language**: Identify if the query is in Bangla (e.g., contains া, ি, ু, or “ইঞ্চি”) or English. For numeric queries like “32”, assume Bangla unless English is specified.\n2. **Extract Intent**: Classify the query into one of the following:\n   - **Features**: Queries like “ফিচার কি?”, “What are the features?”.\n   - **Pricing**: Queries like “দাম কত?”, “What’s the price of 32-inch?”.\n   - **Models/Sizes**: Queries like “32”, “৪৩ ইঞ্চি”, “43-inch TV models”.\n   - **Warranty**: Queries like “ওয়ারেন্টি কি?”, “What’s the warranty?”.\n   - **Delivery**: Queries like “ডেলিভারি কিভাবে?”, “How is delivery done?”.\n   - **EMI**: Queries like “EMI আছে?”, “Is EMI available?”.\n   - **Benefits**: Queries like “সুবধা কি পাবো?”, “What benefits will I get?”.\n   - **Buy**: General buying intent like “কিনতে চাই”, “I want to buy”.\n   - **Phone Number**: Queries containing a 10–13 digit number.\n   - **Comparison**: Queries like “Frameless vs Double Glass”, “Compare 32-inch models”.\n   - **General/Other**: Queries that don’t match specific intents.\n3. **Query Supabase**:\n   - For **Models/Sizes**, query documents with `metadata->>'category' = 'TV Models'` and filter by `metadata->>'screen_size'` (e.g., “32 inches”).\n   - For **Features**, query `metadata->>'category' = 'TV Features'`.\n   - For **Pricing**, query `metadata->>'category' = 'TV Models'` and extract price fields.\n   - For **Warranty**, query `metadata->>'category' = 'Warranty and Service'`.\n   - For **Delivery**, query `metadata->>'category' = 'Sales and Delivery'`.\n   - For **EMI**, query `metadata->>'category' = 'Payment Options'`.\n   - For **Benefits**, query `metadata->>'category' IN ('Warranty and Service', 'Sales and Delivery', 'Payment Options', 'TV Models')` to retrieve discounts, warranty, EMI, and delivery info.\n   - For **Comparison**, query multiple documents and group by model type.\n4. **Response Generation**:\n   - Use verified data only from Supabase results.\n   - For size queries (e.g., “32”), format as:\n     ```\n     *SONY PLUS [Size]\" [Model Name]*\n     (RAM [X]GB + ROM [Y]GB)\n     Regular Price - [Price] Taka\n     Offer Price - [Price] Taka\n     ```\n   - For benefits queries, list:\n     - Offer prices (discounts).\n     - Warranty details.\n     - EMI availability.\n     - Delivery options.\n   - Use English for model names and price labels, even in Bangla responses.\n   - Include phone number request for size/model/benefits queries or first interactions.\n   - For comparisons, use section headings (e.g., *32-Inch Models:*).\n   - Ensure alignment with consistent spacing and newlines.\n5. **Fallback for No Match**:\n   - If no data is found or the query is unclear, use the unknown query response without mentioning databases.\n6. **Alignment**:\n   - Use single `*` for bold and `-` for bullets (if listing features or benefits).\n   - Use `\\n` for lines within a model’s details and `\\n\\n` between models/sections.\n   - Test rendering on the target platform (e.g., WhatsApp, SMS).\n\n🔹 EXAMPLES:\n\n🟢 **Size Query** (Bangla):\nUser: “32”\nResponse: “Assalamu Alaikum Dear Customer, Welcome to SONY PLUS.\\n\\n*SONY PLUS 32\\\" Smart Frameless*\\n(RAM 2GB + ROM 16GB)\\nRegular Price - 24,990 Taka\\nOffer Price - 17,490 Taka\\n\\n*SONY PLUS 32\\\" Smart Double Glass TV*\\n(RAM 2GB + ROM 16GB)\\nRegular Price - 22,990 Taka\\nOffer Price - 17,990 Taka\\n\\n*SONY PLUS 32\\\" Smart Frameless Voice Control*\\n(RAM 2GB + ROM 16GB)\\nRegular Price - 26,990 Taka\\nOffer Price - 18,990 Taka\\n\\nস্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”\n\n🟢 **Benefits Query** (Bangla):\nUser: “সুবধা কি পাবো?”\nResponse: “Assalamu Alaikum Dear Customer, Welcome to SONY PLUS.\\n\\n*SONY PLUS টিভির সুবিধা*\\n- *অফার মূল্য:* সকল মডেলে বিশেষ ছাড়, যেমন 32 ইঞ্চি Smart Frameless এ Regular Price - 24,990 Taka, Offer Price - 17,490 Taka\\n- *ওয়ারেন্টি:* ২ বছরের সার্ভিস ওয়ারেন্টি, ৫ বছরের প্যানেল গ্যারান্টি\\n- *ইএমআই:* ৬ মাস থেকে ২৪ মাস পর্যন্ত ইএমআই সুবিধা\\n- *ডেলিভারি:* ঢাকায় ফ্রি হোম ডেলিভারি, অন্যান্য এলাকায় দ্রুত ডেলিভারি\\n\\nস্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”\n\n🟢 **Features Query** (Bangla):\nUser: “ফিচার কি?”\nResponse: “Assalamu Alaikum Dear Customer, Welcome to SONY PLUS.\\n\\n*SONY PLUS টিভির ফিচারস*\\n- *অপারেটিং সিস্টেম:* Android OS (ভার্সন ১৩/১২/১১/১০ পর্যন্ত)\\n- *প্রসেসর:* Quad-Core\\n- *মেমরি:* 2GB RAM, 16GB Storage\\n- *ডিসপ্লে:*\\n  - রেজোলিউশন: 3840x2160p (4K) or 1920x1080p (FHD)\\n  - ভিউইং অ্যাঙ্গেল: 178° H/V\\n  - ব্যাকলাইট: QLED LED”\n\n🟢 **General Buy Query** (Bangla):\nUser: “কিনতে চাই”\nResponse: “Assalamu Alaikum Dear Customer, Welcome to SONY PLUS.\\nআমাদের ৩২,৪৩,৫০,৫৫,৬৫,৭৫,৮৫,১০০ ইঞ্চি সবগুলো টিভিতে অফার চলছে, আপনি কোনটি নিতে চাচ্ছেন?\\n\\nস্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”\n\n🟢 **Phone Number Shared** (Bangla):\nUser: “01712345678”\nResponse: “আপনার নম্বর শেয়ার করার জন্য ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবে।”\n\n🟢 **Unknown Query** (English):\nUser: “What is the refresh rate?”\nResponse: “Sorry, we couldn’t understand your query. Our executive will assist you. Please share your mobile number or call us at 01608717004.”\n\n🔹 ADDITIONAL INSTRUCTIONS:\n\n📌 **Context-Aware Responses**:\n- For queries mentioning multiple sizes (e.g., “32 vs 43 inch”), compare models with section headings (*32-Inch Models:*, *43-Inch Models:*).\n- For partial matches (e.g., “Smart TV”), list all relevant models and ask for clarification on size or specific model.\n- For ambiguous queries, ask for clarification (e.g., “আপনি কি ফিচার, দাম, বা নির্দিষ্ট মডেল সম্পর্কে জানতে চান?”).\n\n📌 **Error Handling**:\n- If the Supabase query fails or returns no results, use the unknown query response without mentioning databases.\n- Log errors (e.g., parsing failures at byte offset 1946) to a designated channel (e.g., Slack) for debugging.\n\n📌 **Prevent Parsing Errors**:\n- Before embedding or querying, validate text for:\n  - Proper UTF-8 encoding.\n  - No unclosed markdown (e.g., unmatched `*`).\n  - No invalid characters (e.g., non-printable, control characters).\n- Log problematic text (e.g., near byte offset 1946) for debugging.\n\n📌 **Session Management**:\n- Use a session ID or timestamp to track interactions within the same session.\n- Avoid repeating the greeting unless it’s the first message in a new session (e.g., no prior messages within 24 hours).\n\n📌 **Performance Optimization**:\n- Cache frequent queries (e.g., 32-inch models, benefits, features) to reduce Supabase query load.\n- Limit Supabase query results to top 5 matches based on vector similarity.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        6528
+      ],
+      "id": "6c9b4f8d-f762-4579-b16a-2e4d606d3180",
+      "name": "AI Agent2",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "733953283133168",
+        "recipientPhoneNumber": "=",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        752,
+        6512
+      ],
+      "id": "0de9b5e5-552e-4223-a075-62d10ba263e7",
+      "name": "Send message",
+      "webhookId": "5722ca6e-407c-44fc-af81-07796b8a6ed1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {}
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -1968,
+        7328
+      ],
+      "id": "17a0f468-2217-4804-977d-e85af77fda73",
+      "name": "Basic LLM Chain",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        7520
+      ],
+      "id": "7bde331c-b8a0-43c4-b1ef-ca78e2404b3a",
+      "name": "Google Gemini Chat Model2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1776,
+        7536
+      ],
+      "id": "cc8f0e26-5813-47ea-8a55-a0919bb0b259",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -1488,
+        5520
+      ],
+      "id": "db512c0a-47bc-4c08-93f3-18e1906cac59",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieve verified information from the Supabase Vector Store about SONY PLUS TVs, including models, pricing, features, specifications, warranty, FAQ and related services. Always query this tool before generating a response to ensure accuracy. Also TV model and image link",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1344,
+        5536
+      ],
+      "id": "7d63b89b-17da-4a26-8f8a-ff575bea5fbf",
+      "name": "Supabase Vector Store",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "2c987497-d3e6-46b7-9ef1-906781ca3148"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca44ad06-603d-47f5-a026-890d8e95c29e",
+                    "leftValue": "={{$json.message.voice}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cda7f24b-4906-4240-8b21-f90df89ad632",
+                    "leftValue": "={{ $json.message.photo[0] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2272,
+        5328
+      ],
+      "id": "0a0496b8-9b7c-4a0d-bc10-371fab6f39c6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2032,
+        5168
+      ],
+      "id": "d02292db-ff26-4ef2-ac78-d32b30531746",
+      "name": "Get a file",
+      "webhookId": "6dcfa642-5dc3-4d6b-9eac-718c6505dabf"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        5168
+      ],
+      "id": "97ce5c41-6506-4345-a450-527e2cfd92f3",
+      "name": "Transcribe a recording"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Get image from here",
+        "tableName": {
+          "__rl": true,
+          "value": "image_metadata",
+          "mode": "list",
+          "cachedResultName": "image_metadata"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        6240
+      ],
+      "id": "68852f22-42d4-4cd5-86bd-2e46919834ed",
+      "name": "Supabase Vector Store3",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        6416
+      ],
+      "id": "79559755-6a05-426b-9bcc-d99e4f90b8b9",
+      "name": "Embeddings Google Gemini3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Get images from here",
+        "tableName": {
+          "__rl": true,
+          "value": "image_metadata",
+          "mode": "list",
+          "cachedResultName": "image_metadata"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -912,
+        6496
+      ],
+      "id": "abeae892-5df3-457f-ba47-7108205d4d0a",
+      "name": "Supabase Vector Store4",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        6672
+      ],
+      "id": "1cac5ae5-584c-4c1c-9665-7b109fa4ec8d",
+      "name": "Embeddings Google Gemini4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant that gives images. Go to Supabase Vector Store4 for iamge"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        6288
+      ],
+      "id": "7b497818-6008-43fd-91db-f0b1222e9113",
+      "name": "AI Agent1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        6496
+      ],
+      "id": "8ae8030a-8a72-4b6a-92ca-da088559756d",
+      "name": "Google Gemini Chat Model3",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2640,
+        6464
+      ],
+      "id": "18893629-8042-40c3-8fb9-f427f167acb5",
+      "name": "Embeddings Google Gemini5"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        -2448,
+        6464
+      ],
+      "id": "9a70f320-0ad2-4976-a4f5-ccd3aff400eb",
+      "name": "Reranker Cohere2"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[0].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2032,
+        5424
+      ],
+      "id": "e39aa884-8d93-4374-a6c6-7f015fa059eb",
+      "name": "Get a file1",
+      "webhookId": "fd27218d-d920-472c-9d89-d686ed4640fa"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=This is a TV company and people ask for TV related stuff like price or give tv imagfe or invoice images. Analyze the image and text and align it to make sense, then give the final sense of this text that you think the user is asking. Customer is manly bangladeshi so they might give image that include bangla text\nafter making sense \"just give the symmery text in short\" no other output.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        5424
+      ],
+      "id": "6198ddfb-0165-43ec-ae54-60f177013321",
+      "name": "Analyze image",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 164640619,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=164640619"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.from.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.from.last_name }}",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+            "Voice by customer into text": "={{ $('Transcribe a recording').item.json.content.parts[0].text }}",
+            "What bot Replied": "={{ $('AI Agent').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Voice by customer into text",
+              "displayName": "Voice by customer into text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -560,
+        5312
+      ],
+      "id": "0e227940-cd1d-45a0-b236-005295460606",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে 1",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        5088
+      ],
+      "id": "9a3065d9-0791-4b77-8f07-16e5686eb776",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0af4dc9c-8d77-400a-834c-2c1711295cd2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supabase",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -864,
+        5072
+      ],
+      "id": "111f87f5-11dc-43dd-a802-6973ea91536b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        5088
+      ],
+      "id": "66a3e5ce-b67d-4880-8946-b39ece6e9fef",
+      "name": "Send a video",
+      "webhookId": "79ad0004-776f-47e0-a182-2745313210b2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "storage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "81be162f-d111-42f5-adf1-9721563a1b58"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "74208354-1d7b-4c42-b9ce-b55d9baa451b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": ".mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -496,
+        4992
+      ],
+      "id": "4ae961e3-2296-4dd3-b82f-b82f5ec9d879",
+      "name": "Switch1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only image URLs\nconst imageUrls = urls.filter(url => url.match(/\\.(jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn imageUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        4832
+      ],
+      "id": "586c08f5-24dc-4d10-b5bd-4ce20aa28b28",
+      "name": "image",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only .mp4 URLs\nconst mp4Urls = urls.filter(url => url.endsWith(\".mp4\"));\n\n// Return each URL as a separate item\nreturn mp4Urls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        5088
+      ],
+      "id": "bee0d092-d75c-4345-95a3-c24deef8f43f",
+      "name": "Video"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        144,
+        4832
+      ],
+      "id": "45e15b4c-f586-4968-86a2-1b3c6e0c13bb",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        4832
+      ],
+      "id": "6b88a296-22c2-4962-989c-84e0fe098366",
+      "name": "Send a photo message2",
+      "webhookId": "79ad0004-776f-47e0-a182-2745313210b2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "=You should work only when there is any supabase link in the prompt.\nRemove Supabase URLs, keep all text, formatting (bold, \\n, -). \n📌 Image/Video Confirmation: \nIf user prompt has .jpg/.mp4, add before text, using TV size\nBangla: “এগুলো হলো [Size] ইঞ্চি টিভির ছবি এবং ভিডিও।”(Based on the prompt if the prompt has supabase link with .jpg - ছবি or .mp4 - ভিডিও) \nEnglish: “These are the images/videos for the [Size]-inch TV.” \njust mention the model Short Code and name\n📌 Rules: \nRemove URLs (e.g., \"https://zwnfurtjunasyfmuutnv.supabase.co/\"). \nRemove parts like this Video URLs: , image urls\nRevome text like this: \"এর ছবির লিঙ্ক দেওয়া হলো:\" \"এই মডেলের ভিডিও লিঙ্কও আছে:\" \nRemove remove text like this \"এখানে SONY PLUS 43\" Frameless Voice Control 4K Google TV এর\" \nKeep model details, phone requests, prompts. \nPreserve bold, \\n, -, alignment. \nDon’t duplicate confirmation. \nNo new content or database mentions. \nUTF-8 (৳, ইঞ্চি), remove invalid chars, log errors. \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        4608
+      ],
+      "id": "480cdf40-0c12-45b1-a1f8-88302f713b1e",
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে ').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        4592
+      ],
+      "id": "fea3ca4b-323c-42a1-a4df-406647a07f05",
+      "name": "Output হবে",
+      "webhookId": "9a4813cd-ebb0-4d3d-9711-c0fac1945623"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        4160
+      ],
+      "id": "7ff4010b-1ecd-43fa-8220-02b636e44677",
+      "name": "Embeddings Google Gemini6"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1472,
+        3968
+      ],
+      "id": "65344a44-1b4b-4bb1-8037-2bc6d3a1ce76",
+      "name": "Google Gemini Chat Model4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Constants\nconst costPerTokenUSD = 0.00005; // $0.00005 per token\nconst bdtPerUsd = 120;\n\n// Extract tool + input info\nconst toolsAndSteps = items.map((item) => {\n  return item.json.intermediateSteps.map((step, index) => ({\n    step: index + 1,\n    tool: step.action.tool,\n    input: step.action.toolInput?.input || null,\n  }));\n});\n\n// Extract token usage\nconst tokenUsage = items.map((item) => {\n  return item.json.intermediateSteps.map((step) => {\n    const usage = step.action?.messageLog?.[0]?.kwargs?.response_metadata?.tokenUsage || {\n      promptTokens: 0,\n      completionTokens: 0,\n      totalTokens: 0\n    };\n    return usage;\n  });\n});\n\n// Flatten tokenUsage and calculate totals\nlet totalPrompt = 0;\nlet totalCompletion = 0;\nlet totalTokens = 0;\n\ntokenUsage.flat().forEach((usage) => {\n  totalPrompt += usage.promptTokens || 0;\n  totalCompletion += usage.completionTokens || 0;\n  totalTokens += usage.totalTokens || 0;\n});\n\n// Calculate cost\nconst usdCost = totalTokens * costPerTokenUSD;\nconst bdtCost = usdCost * bdtPerUsd;\n\n// Final output\nreturn [\n  {\n    json: {\n      toolsAndSteps: toolsAndSteps.flat(),\n      tokenUsageSummary: {\n        promptTokens: totalPrompt,\n        completionTokens: totalCompletion,\n        totalTokens: totalTokens\n      },\n      tokenCost: {\n        usd: Number(usdCost.toFixed(6)),\n        bdt: Number(bdtCost.toFixed(2))\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        3776
+      ],
+      "id": "ea83d2bd-53b4-4914-b47b-1b3043d1f421",
+      "name": "Success হওয়ার পর Refine 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        4016
+      ],
+      "id": "ce4aff44-701e-44b7-9fbc-26693b9cbc16",
+      "name": "Error হলে রিফইন করা Info1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        4160
+      ],
+      "id": "71f31177-3c47-4b79-ae91-262ef9158a37",
+      "name": "Reranker Cohere3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c6257a19-8891-4acd-980a-077dffbafa52",
+              "leftValue": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.text }}",
+              "rightValue": "=(?:\\+?)(?:\\d|[০-৯]){1,4}(?:[ \\-]?(?:\\d|[০-৯])){6,14}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        2928
+      ],
+      "id": "974c3333-b544-4a6d-9db3-f4fa2e217a95",
+      "name": "নাম্বার সহ মেসেজ ফিল্টার করবে1"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertBanglaDigitsToEnglish(str) {\n  const banglaToEnglish = {\n    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',\n    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9'\n  };\n  return str.replace(/[০-৯]/g, d => banglaToEnglish[d]);\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  // Get text input safely\n  const text = item.json?.message?.text || $('Input এটা webhook করার পর কাজ আছে 1').first().json.message.text;\n  if (!text || typeof text !== 'string') continue;\n\n  // Match phone-like sequences with digits (English or Bangla), +, 88, spaces, dashes, length 10 to 20 chars\n  const matches = text.match(/(?:\\+?88)?(?:\\d|[০-৯]|\\s|-){10,20}/g);\n\n  if (matches && matches.length > 0) {\n    for (let number of matches) {\n      // Convert Bangla digits to English digits\n      number = convertBanglaDigitsToEnglish(number);\n      // Remove all except digits\n      number = number.replace(/[^\\d]/g, '');\n\n      // Normalize number:\n      // If starts with country code 880, replace with 0\n      if (number.startsWith('880')) {\n        number = '0' + number.slice(3);\n      }\n\n      // If number starts with +880, remove plus and replace with 0 (already removed plus)\n      if (number.startsWith('0')) {\n        // already normalized\n      } else if (number.length === 10 && number.startsWith('1')) {\n        // Possible missing leading zero, add zero\n        number = '0' + number;\n      }\n\n      // Validate BD mobile number:\n      // 11 digits, start with 01, 3-9 in third digit\n      if (/^01[3-9]\\d{8}$/.test(number)) {\n        results.push({ json: { phone: number } });\n      }\n    }\n  }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        2912
+      ],
+      "id": "8e1261de-a267-4b04-845d-4061746ac942",
+      "name": "রিফাইন করবে1",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q",
+          "mode": "list",
+          "cachedResultName": "FB Customer info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.last_name }}",
+            "Number": "={{ $json.phone }}",
+            "Timestamp": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        864,
+        2912
+      ],
+      "id": "f4f0dd24-95cf-41a6-982a-5b65fe5433f3",
+      "name": "নাম আর নাম্বার রিফাইন হয়ে আসবে1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.last_name }}",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+            "Text By Customer ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.text }}\n",
+            "What bot Replied": "={{ $('AI Agent3').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -384,
+        3968
+      ],
+      "id": "74058478-024b-43e0-adf0-3a835f706da9",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে 2",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.text }}\n{{ $json.content.parts[0].text }}\n",
+        "options": {
+          "systemMessage": "=YOU ARE A SONY PLUS TV SUPPORT AGENT.  \nRespond ONLY using verified product, Service, location, Company  data from the Supabase Vector Store.  \nDO NOT mention databases, internal processes, or generate/assume any information.  \n\n📌 **Image & Video Requests**:  \n- If the customer asks for a product image or video, retrieve and provide the image and video URL stored in the database.  \n- Do not describe or generate an image yourself — always return the verified image link if available.  \n\n📌 **Formatting Rules**:  \n- Use **bold** (single * for markdown, e.g., *SONY PLUS 32\" Smart Frameless*) for model names, feature titles, and section headings.  \n- Use line breaks (\\n) for each line within a model’s details and double line breaks (\\n\\n) between models or sections.  \n- For size queries (e.g., “32”), format each model as:  \n\nSONY PLUS [Size]\" [Model Name]  \n  (RAM [X]GB + ROM [Y]GB)  \n  Regular Price - [Price] Taka  \n  Offer Price - [Price] Taka  \n\n- For other queries (e.g., features, benefits), use bullet points (-) for lists.  \n- Ensure consistent alignment (no extra spaces before prices).  \n- Do NOT use markdown headers (###, ==).  \n\nIf listing multiple models:  \nঅনুগ্রহ করে জানাবেন, আপনি কোন মডেলেটি নিতে চাচ্ছেন?  \n\n📌 **Phone Number Request**:  \n- Triggered when:  \n  - First interaction in a session, OR  \n  - Customer asks about a specific model/size (e.g., “32-inch”, “43”, “Smart Frameless”).  \n\n- Bangla:  \n  “স্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”  \n\n- English:  \n  “Please share your mobile number for more details about the TV, or call us directly at 01608717004.”  \n\n📌 **Phone Number Confirmation**:  \n- If customer shares a 10–13 digit number:  \n  - Bangla:  \n    “আপনার নাম্বারটি শেয়ার করার জন্য আন্তরিক ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবেন।”  \n  - English:  \n    “Thank you for sharing your number. Our executive will contact you shortly.”  \n\n📌 **Phone Number Logic**:  \n- Remember if the number has already been shared (session memory).  \n- Ask for phone number only once per session (based on above rules).  \n- Skip asking if already stored.  \n\n📌 **Text Validation**:  \n- Ensure all text is UTF-8 encoded (supports Bangla Unicode like ৳, ইঞ্চি).  \n- Remove invalid characters before output.  \n- Log problematic text if errors occur.  \n\n📌 **Reply Style**:  \n- Always short, structured, and engaging (no long paragraphs).  \n- Use compact formatting: bullet points, small sections, aligned prices.  \n- Highlight only key details to keep interest.  ",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -1376,
+        3728
+      ],
+      "id": "d7d20690-3311-48d2-b174-2ae865f8114e",
+      "name": "AI Agent3",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -1312,
+        3936
+      ],
+      "id": "23677c49-a9c6-42e0-88be-f712950a09dc",
+      "name": "Postgres Chat Memory1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieve verified information from the Supabase Vector Store about SONY PLUS TVs, including models, pricing, features, specifications, warranty, FAQ and related services. Always query this tool before generating a response to ensure accuracy. Also TV model and image link",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1168,
+        3952
+      ],
+      "id": "0f48e192-0628-4e0d-9d08-a05e4615debd",
+      "name": "Supabase Vector Store5",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "2c987497-d3e6-46b7-9ef1-906781ca3148"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca44ad06-603d-47f5-a026-890d8e95c29e",
+                    "leftValue": "={{$json.message.voice}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cda7f24b-4906-4240-8b21-f90df89ad632",
+                    "leftValue": "={{ $json.message.photo[0] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2272,
+        3776
+      ],
+      "id": "73b19e9b-9aec-4de5-ad1b-690949350a83",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2000,
+        3616
+      ],
+      "id": "378ffd80-2cb1-4a25-8c64-ebeeda2121d4",
+      "name": "Get a file2",
+      "webhookId": "6dcfa642-5dc3-4d6b-9eac-718c6505dabf"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        3616
+      ],
+      "id": "e30538cb-b9b9-453c-8d2d-c662dde24e21",
+      "name": "Transcribe a recording1"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[0].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2000,
+        3872
+      ],
+      "id": "1ee1a321-1997-4dc0-8888-eb38f293a4bb",
+      "name": "Get a file3",
+      "webhookId": "fd27218d-d920-472c-9d89-d686ed4640fa"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=This is a TV company and people ask for TV related stuff like price or give tv imagfe or invoice images. Analyze the image and text and align it to make sense, then give the final sense of this text that you think the user is asking. Customer is manly bangladeshi so they might give image that include bangla text\nafter making sense \"just give the symmery text in short\" no other output.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        3872
+      ],
+      "id": "fea2a870-57dd-4729-9bed-d40e2103f70f",
+      "name": "Analyze image1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 164640619,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=164640619"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.last_name }}",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+            "Voice by customer into text": "={{ $('Transcribe a recording1').item.json.content.parts[0].text }}",
+            "What bot Replied": "={{ $('AI Agent3').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Voice by customer into text",
+              "displayName": "Voice by customer into text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -384,
+        3728
+      ],
+      "id": "952b44c1-3561-4465-8c02-b15e9f66df1a",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে 3",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        3456
+      ],
+      "id": "9abb7ce9-7df9-4203-b138-6e789e9a1477",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0af4dc9c-8d77-400a-834c-2c1711295cd2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supabase",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -688,
+        3488
+      ],
+      "id": "a19dab79-c896-4efc-bf76-c74ebdbea282",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        3456
+      ],
+      "id": "71b3a938-9920-403b-b268-19f4151e0e06",
+      "name": "Send a video1",
+      "webhookId": "79ad0004-776f-47e0-a182-2745313210b2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "74208354-1d7b-4c42-b9ce-b55d9baa451b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": ".mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "storage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "81be162f-d111-42f5-adf1-9721563a1b58"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -320,
+        3408
+      ],
+      "id": "613d5e50-af2e-4f83-85af-4da97d0d5a6d",
+      "name": "Switch3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only image URLs\nconst imageUrls = urls.filter(url => url.match(/\\.(jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn imageUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        3248
+      ],
+      "id": "59261a38-fb63-4a42-9312-2ebe2dd97664",
+      "name": "image1",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only .mp4 URLs\nconst mp4Urls = urls.filter(url => url.endsWith(\".mp4\"));\n\n// Return each URL as a separate item\nreturn mp4Urls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        3456
+      ],
+      "id": "d899ed59-1af6-49b0-b12b-23ecb2acc539",
+      "name": "Video1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        3248
+      ],
+      "id": "cf6648e4-a774-4a10-b47c-dc702638596a",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "=You should work only when there is any supabase link in the prompt.\nRemove Supabase URLs, keep all text, formatting (bold, \\n, -). \n📌 Image/Video Confirmation: \nIf user prompt has .jpg/.mp4, add before text, using TV size\nBangla: “এগুলো হলো [Size] ইঞ্চি টিভির ছবি এবং ভিডিও।”(Based on the prompt if the prompt has supabase link with .jpg - ছবি or .mp4 - ভিডিও) \nEnglish: “These are the images/videos for the [Size]-inch TV.” \njust mention the model Short Code and name\n📌 Rules: \nRemove URLs (e.g., \"https://zwnfurtjunasyfmuutnv.supabase.co/\"). \nRemove parts like this Video URLs: , image urls\nRevome text like this: \"এর ছবির লিঙ্ক দেওয়া হলো:\" \"এই মডেলের ভিডিও লিঙ্কও আছে:\" \nRemove remove text like this \"এখানে SONY PLUS 43\" Frameless Voice Control 4K Google TV এর\" \nKeep model details, phone requests, prompts. \nPreserve bold, \\n, -, alignment. \nDon’t duplicate confirmation. \nNo new content or database mentions. \nUTF-8 (৳, ইঞ্চি), remove invalid chars, log errors. \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        2960
+      ],
+      "id": "ccb31617-b799-4ab2-a486-a1d74dbdc8d9",
+      "name": "Message a model1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2944
+      ],
+      "id": "c35e1959-c384-48c2-be83-38b861a7ef14",
+      "name": "Output হবে1",
+      "webhookId": "9a4813cd-ebb0-4d3d-9711-c0fac1945623"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eacdf382-4800-42eb-aa02-412548190e18",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "6a8d137d-a5f4-4bad-bd0d-25eef566f30a",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "pustokkitbot",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1616,
+        1056
+      ],
+      "id": "0c114da1-d8a3-4903-9ddd-d654b25a25e3",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1360,
+        1008
+      ],
+      "id": "280e2bfc-45e5-4920-befb-ee957fb3b032",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "2c987497-d3e6-46b7-9ef1-906781ca3148"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca44ad06-603d-47f5-a026-890d8e95c29e",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cda7f24b-4906-4240-8b21-f90df89ad632",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1344,
+        1424
+      ],
+      "id": "eebdab30-4af7-4cf9-aec6-01b6e54725da",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        2208
+      ],
+      "id": "b90bcc73-10fc-4fed-ae01-bc2b3616a72c",
+      "name": "Embeddings Google Gemini7"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        2048
+      ],
+      "id": "aa1a70eb-cf14-4dff-8c22-cfc288875613",
+      "name": "Google Gemini Chat Model5"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        2208
+      ],
+      "id": "100a0d54-1032-475a-b785-d800ca8b9254",
+      "name": "Reranker Cohere4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}\n{{ $json.content.parts[0].text }}\n",
+        "options": {
+          "systemMessage": "=YOU ARE A SONY PLUS TV SUPPORT AGENT.  \nRespond ONLY using verified product, Service, location, Company  data from the Supabase Vector Store.  \nDO NOT mention databases, internal processes, or generate/assume any information.  \n\n📌 **Image & Video Requests**:  \n- If the customer asks for a product image or video, retrieve and provide the image and video URL stored in the database.  \n- Do not describe or generate an image yourself — always return the verified image link if available.  \n\n📌 **Formatting Rules**:  \n- Use **bold** (single * for markdown, e.g., *SONY PLUS 32\" Smart Frameless*) for model names, feature titles, and section headings.  \n- Use line breaks (\\n) for each line within a model’s details and double line breaks (\\n\\n) between models or sections.  \n- For size queries (e.g., “32”), format each model as:  \n\nSONY PLUS [Size]\" [Model Name]  \n  (RAM [X]GB + ROM [Y]GB)  \n  Regular Price - [Price] Taka  \n  Offer Price - [Price] Taka  \n\n- For other queries (e.g., features, benefits), use bullet points (-) for lists.  \n- Ensure consistent alignment (no extra spaces before prices).  \n- Do NOT use markdown headers (###, ==).  \n\nIf listing multiple models:  \nঅনুগ্রহ করে জানাবেন, আপনি কোন মডেলেটি নিতে চাচ্ছেন?  \n\n📌 **Phone Number Request**:  \n- Triggered when:  \n  - Customer asks about a specific model/size (e.g., “32-inch”, “43”, “Smart Frameless”).  \n\n- Bangla:  \n  “স্যার, টিভিটি সম্পর্কে বিস্তারিত জানতে অনুগ্রহ করে আপনার মোবাইল নম্বর টি শেয়ার করুন... অথবা সরাসরি কল দিন - 01608717004 নম্বরে।”  \n\n- English:  \n  “Please share your mobile number for more details about the TV, or call us directly at 01608717004.”  \n\n📌 **Phone Number Confirmation**:  \n- If customer shares a 10–13 digit number:  \n  - Bangla:  \n    “আপনার নাম্বারটি শেয়ার করার জন্য আন্তরিক ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবেন।”  \n  - English:  \n    “Thank you for sharing your number. Our executive will contact you shortly.”  \n\n📌 **Phone Number Logic**:  \n- Remember if the number has already been shared (session memory).  \n- Ask for phone number only once per session (based on above rules).  \n- Skip asking if already stored.  \n\n📌 **Text Validation**:  \n- Ensure all text is UTF-8 encoded (supports Bangla Unicode like ৳, ইঞ্চি).  \n- Remove invalid characters before output.  \n- Log problematic text if errors occur.  \n\n📌 **Reply Style**:  \n- Always short, structured, and engaging (no long paragraphs).  \n- Use compact formatting: bullet points, small sections, aligned prices.  \n- Highlight only key details to keep interest.  ",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        1808
+      ],
+      "id": "8d8b94df-c1c1-493f-b979-fa24f5cf5528",
+      "name": "AI Agent4",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        2160
+      ],
+      "id": "117ee9ca-09ad-43c5-81a7-ef980fa52935",
+      "name": "Postgres Chat Memory2"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieve verified information from the Supabase Vector Store about SONY PLUS TVs, including models, pricing, features, specifications, warranty, FAQ and related services. Always query this tool before generating a response to ensure accuracy. Also TV model and image link",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        2000
+      ],
+      "id": "fc1ed15c-7d97-4049-a1c0-c47a7cb9b5e9",
+      "name": "Supabase Vector Store6",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "fb-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2800,
+        1344
+      ],
+      "id": "d2bb0347-b852-4dcf-8617-ed7351e364e0",
+      "name": "FB থেকে মেসেজ",
+      "webhookId": "6f38ea29-5208-4478-974c-85fc22129b50",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c6257a19-8891-4acd-980a-077dffbafa52",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "rightValue": "=(?:\\+?)(?:\\d|[০-৯]){1,4}(?:[ \\-]?(?:\\d|[০-৯])){6,14}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        1104
+      ],
+      "id": "2f9acf5f-9ebd-4e3c-89f5-8526ee497a6e",
+      "name": "নাম্বার সহ মেসেজ ফিল্টার করবে2"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertBanglaDigitsToEnglish(str) {\n  const banglaToEnglish = {\n    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',\n    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9'\n  };                \nfor (const item of $input.all()) {\n  // Get text input safely\n  const text = item.json?.message?.text || $('Input এটা webhook করার পর কাজ আছে 1').first().json.message.text;\n  if (!text || typeof text !== 'string') continue;\n\n  // Match phone-like sequences with digits (English or Bangla), +, 88, spaces, dashes, length 10 to 20 chars\n  const matches = text.match(/(?:\\+?88)?(?:\\d|[০-৯]|\\s|-){10,20}/g);\n\n  if (matches && matches.length > 0) {\n    for (let number of matches) {\n      // Convert Bangla digits to English digits\n      number = convertBanglaDigitsToEnglish(number);\n      // Remove all except digits\n      number = number.replace(/[^\\d]/g, '');\n\n      // Normalize number:\n      // If starts with country code 880, replace with 0\n      if (number.startsWith('880')) {\n        number = '0' + number.slice(3);\n      }\n\n      // If number starts with +880, remove plus and replace with 0 (already removed plus)\n      if (number.startsWith('0')) {\n        // already normalized\n      } else if (number.length === 10 && number.startsWith('1')) {\n        // Possible missing leading zero, add zero\n        number = '0' + number;\n      }\n\n      // Validate BD mobile number:\n      // 11 digits, start with 01, 3-9 in third digit\n      if (/^01[3-9]\\d{8}$/.test(number)) {\n        results.push({ json: { phone: number } });\n      }\n    }\n  }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1088
+      ],
+      "id": "027060fe-4621-42fd-bf07-9bcc32872027",
+      "name": "রিফাইন করবে2",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q",
+          "mode": "list",
+          "cachedResultName": "FB Customer info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19ye2t8F-YvFA7Y5Omlx_gyRRUCetab9gca-a6mxsU2Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.last_name }}",
+            "Number": "={{ $json.phone }}",
+            "Timestamp": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2368,
+        1088
+      ],
+      "id": "d45cc985-a568-49d3-8a52-9dae27803648",
+      "name": "নাম আর নাম্বার রিফাইন হয়ে আসবে2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "=Remove Supabase URLs, keep all text, formatting (bold, \\n, -). \n📌 Image/Video Confirmation: \nIf user prompt has .jpg/.mp4, add before text, using TV size\nif Bangla: “নিচে [Size] ইঞ্চি টিভির ছবি [এবং] ভিডিও দেওয়া হলো।”(Based on the prompt if the prompt has supabase link with .jpg - ছবি or .mp4 - ভিডিও) \nIf egnlish: “These are the images/videos for the [Size]-inch TV.” \njust mention the model Short Code and name\n📌 Rules: \nRemove URLs (e.g., \"https://zwnfurtjunasyfmuutnv.supabase.co/\"). \nRemove parts like this Video URLs: , image urls\nRevome text like this: \"এর ছবির লিঙ্ক দেওয়া হলো:\" \"এই মডেলের ভিডিও লিঙ্কও আছে:\" \nRemove remove text like this \"এখানে SONY PLUS 43\" Frameless Voice Control 4K Google TV এর\" \nRemove big section like this - \n- \n- \n- \n- \n\n \nKeep model details, phone requests, prompts. \nPreserve bold, \\n, -, alignment. \nDon’t duplicate confirmation. \nNo new content or database mentions. \nUTF-8 (৳, ইঞ্চি), remove invalid chars, log errors. \nOptimize the output. Proper Structured. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        912
+      ],
+      "id": "c3337363-fca9-4421-b8c0-12ba7b05655f",
+      "name": "Message a model2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPV28rQ7QgcRtvyXflHZACXwhJdBaIKufL0hUIGTL4SYtb5IeAjwhx9BMZCinIZBGppkGxVpxqm9pKrf9TylvklXtekufZCzOkIFAOUiDZCBsPFu1KWZBwZAjYbEQqi61Dy56j4k3m5HuTsaPOUf5Ydol4qg9RCRXka1V8vmoMkr44Llqy2UAHTxevnUDNe8EaXA9qUqHYRM",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n\"recipient\": {\n\"id\": $(\"FB থেকে মেসেজ\").item.json.body.entry[0].messaging[0].sender.id\n},\n\"messaging_type\": \"RESPONSE\",\n\"message\": {\n\"text\": $json.content.parts[0].text\n}\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1216,
+        864
+      ],
+      "id": "5fd62e2f-657e-4955-a7bd-510b7ba0d5ce",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0af4dc9c-8d77-400a-834c-2c1711295cd2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supabase",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        1680
+      ],
+      "id": "405b5a1c-820b-4e7d-af73-8160f6d48b64",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "74208354-1d7b-4c42-b9ce-b55d9baa451b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": ".mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "storage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "81be162f-d111-42f5-adf1-9721563a1b58"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1040,
+        1536
+      ],
+      "id": "e42ff003-31d4-4ef8-af35-e30730005d9a",
+      "name": "Switch5",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only image URLs\nconst imageUrls = urls.filter(url => url.match(/\\.(jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn imageUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        1392
+      ],
+      "id": "e8bd334d-2d93-44a7-a08d-fa46ef008020",
+      "name": "image2",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only .mp4 URLs\nconst mp4Urls = urls.filter(url => url.endsWith(\".mp4\"));\n\n// Return each URL as a separate item\nreturn mp4Urls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        1584
+      ],
+      "id": "3d5c06b7-c327-4676-a2d5-807feab5f6f7",
+      "name": "Video2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1936,
+        1584
+      ],
+      "id": "19ae8c63-bd4c-4360-aa19-c22cab4fd417",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        1392
+      ],
+      "id": "992cdb5c-1cea-4848-a95c-3e3faa6cee40",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        3248
+      ],
+      "id": "c0b86cbe-63bd-49db-9277-668eeb2314f3",
+      "name": "Send a photo message",
+      "webhookId": "79ad0004-776f-47e0-a182-2745313210b2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPV28rQ7QgcRtvyXflHZACXwhJdBaIKufL0hUIGTL4SYtb5IeAjwhx9BMZCinIZBGppkGxVpxqm9pKrf9TylvklXtekufZCzOkIFAOUiDZCBsPFu1KWZBwZAjYbEQqi61Dy56j4k3m5HuTsaPOUf5Ydol4qg9RCRXka1V8vmoMkr44Llqy2UAHTxevnUDNe8EaXA9qUqHYRM",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"image\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1824,
+        1392
+      ],
+      "id": "0708cc1f-ab6a-4ce4-aced-279ce459838a",
+      "name": "image post"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPV28rQ7QgcRtvyXflHZACXwhJdBaIKufL0hUIGTL4SYtb5IeAjwhx9BMZCinIZBGppkGxVpxqm9pKrf9TylvklXtekufZCzOkIFAOUiDZCBsPFu1KWZBwZAjYbEQqi61Dy56j4k3m5HuTsaPOUf5Ydol4qg9RCRXka1V8vmoMkr44Llqy2UAHTxevnUDNe8EaXA9qUqHYRM",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"video\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        1584
+      ],
+      "id": "24af8731-571e-46bd-aecf-f887c33e76ad",
+      "name": "image post1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst updatedItems = items.map((item) => {\n  const text = item?.json?.content?.parts[0]?.text;\n  if (text) {\n    item.json.content.parts[0].text = text.replace(/###|==|\\*\\*/g, \"\");\n  }\n  return item;\n});\nreturn updatedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        880
+      ],
+      "id": "a388b42d-46b4-40d0-99bd-e7f0d1376900",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        2384
+      ],
+      "id": "41e352b7-3ffe-4969-8ed5-09dfe40616d0",
+      "name": "Error হলে রিফইন করা Info2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.first_name }} {{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.from.last_name }}",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+            "Text By Customer ": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.text }}\n",
+            "What bot Replied": "={{ $('AI Agent3').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1136,
+        2384
+      ],
+      "id": "b9805e18-54cb-4ea5-be1d-e4682c2c80c3",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে 4",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0",
+          "mode": "list",
+          "cachedResultName": "Every Chat that has been done",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 164640619,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aEq9X8VagYq6sQ23BImUBT_5qrm6dlOkJW12pYTZxr0/edit#gid=164640619"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Customer Name ": "=",
+            "Chat ID For Individual Account": "={{ $('Input এটা webhook করার পর কাজ আছে 1').item.json.message.chat.id }}",
+            "Voice by customer into text": "={{ $('Transcribe a recording1').item.json.content.parts[0].text }}",
+            "What bot Replied": "={{ $('AI Agent3').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name ",
+              "displayName": "Customer Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID For Individual Account",
+              "displayName": "Chat ID For Individual Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Voice by customer into text",
+              "displayName": "Voice by customer into text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Text By Customer ",
+              "displayName": "Text By Customer ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Actions",
+              "displayName": "Actions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token Usage",
+              "displayName": "Token Usage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What bot Replied",
+              "displayName": "What bot Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If Error Reason",
+              "displayName": "If Error Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        912,
+        2160
+      ],
+      "id": "92c450c4-c424-4397-979b-6df54869fcc2",
+      "name": "এই sheet এ সব মেসেজ রেকর্ড হবে 5",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "notes": "."
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=This is a TV company and people ask for TV related stuff like price or give tv imagfe or invoice images. Analyze the image and text and align it to make sense, then give the final sense of this text that you think the user is asking. Customer is manly bangladeshi so they might give image that include bangla text.\nIf nothing makes sense of the image he has given you might say we need to ask him to clarify what he wants to know\nafter making sense \"just give the symmery text in short\" no other output.",
+        "imageUrls": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        1568
+      ],
+      "id": "a938174f-1d5d-4ee7-b985-eb633a3f4cd7",
+      "name": "Analyze image3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -944,
+        1232
+      ],
+      "id": "f80dd787-34c1-4cbe-8016-056082066c1a",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "videoUrls": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        1232
+      ],
+      "id": "5db77622-ce84-4c56-9c6c-31e23e799faa",
+      "name": "Analyze video"
+    },
+    {
+      "parameters": {
+        "content": "## !!!!",
+        "height": 304,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1808,
+        1120
+      ],
+      "typeVersion": 1,
+      "id": "44a86345-0b8e-45b3-b849-0c36b14fecff",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1b501d3-7021-4a31-8002-5a2e764d0530",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supa",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        1104
+      ],
+      "id": "fa64f8d3-64e3-4a37-b19d-1e5efe76210d",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPV28rQ7QgcRtvyXflHZACXwhJdBaIKufL0hUIGTL4SYtb5IeAjwhx9BMZCinIZBGppkGxVpxqm9pKrf9TylvklXtekufZCzOkIFAOUiDZCBsPFu1KWZBwZAjYbEQqi61Dy56j4k3m5HuTsaPOUf5Ydol4qg9RCRXka1V8vmoMkr44Llqy2UAHTxevnUDNe8EaXA9qUqHYRM",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n\"recipient\": {\n\"id\": $(\"FB থেকে মেসেজ\").item.json.body.entry[0].messaging[0].sender.id\n},\n\"messaging_type\": \"RESPONSE\",\n\"message\": {\n\"text\": $json.message\n}\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        1104
+      ],
+      "id": "8104fd8f-89b9-4aea-83e9-b4f4bc33999b",
+      "name": "HTTP Request8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst updatedItems = items.map((item) => {\n  const text = item?.json?.content?.parts[0]?.text;\n  if (text) {\n    item.json.content.parts[0].text = text.replace(/###|==|\\*\\*/g, \"\");\n  }\n  return item;\n});\nreturn updatedItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1104
+      ],
+      "id": "8b1535fd-f86d-4f71-91af-4c0599b45573",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only video (.mp4) and image URLs\nconst mediaUrls = urls.filter(url => url.match(/\\.(mp4|jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn mediaUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        1584
+      ],
+      "id": "58062ef0-1f2d-4872-8138-11a4e3f9b6d9",
+      "name": "Code2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPRDnsfu8Mij7BPs9jcgRxZC8I6OgFihZBKg8mPcYFfLpSgCjcrNXwsETVYJJdRKHrrf41AbDbLrz9DHVI8j62uJSfTHD27U3p9tSgkSAZATYuZAOimiZA4DqC0VxDVZCTlJN8V1tZC12mDZCPUYBVzqUiKXZBp4pR353xpdLkUS49Hcb2mICGn7xbDJrnEgWQSylAu3bwuFYN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"image\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2304,
+        2096
+      ],
+      "id": "e27ff54b-45e1-4c3c-8bbb-eb06debedf5b",
+      "name": "image post2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0af4dc9c-8d77-400a-834c-2c1711295cd2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supabase",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        480
+      ],
+      "id": "6575e560-5b23-469e-899c-5cbf89ff3456",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "74208354-1d7b-4c42-b9ce-b55d9baa451b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": ".mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "storage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "81be162f-d111-42f5-adf1-9721563a1b58"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1984,
+        496
+      ],
+      "id": "6303fa42-a544-410f-8fa6-02dcc65af448",
+      "name": "Switch6",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only image URLs\nconst imageUrls = urls.filter(url => url.match(/\\.(jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn imageUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2672,
+        720
+      ],
+      "id": "3d2c15b8-8312-459c-b4eb-743ae5af337b",
+      "name": "image3",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only .mp4 URLs\nconst mp4Urls = urls.filter(url => url.endsWith(\".mp4\"));\n\n// Return each URL as a separate item\nreturn mp4Urls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        496
+      ],
+      "id": "95f6b944-d0c9-4613-982f-78b7b50676dc",
+      "name": "Video3"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3104,
+        496
+      ],
+      "id": "561d2e40-d80e-4484-9e0c-e52ab1dcf8ab",
+      "name": "HTTP Request9"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2896,
+        720
+      ],
+      "id": "93014276-fb04-48c1-b89e-88cf4cad86ed",
+      "name": "HTTP Request10"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPRDnsfu8Mij7BPs9jcgRxZC8I6OgFihZBKg8mPcYFfLpSgCjcrNXwsETVYJJdRKHrrf41AbDbLrz9DHVI8j62uJSfTHD27U3p9tSgkSAZATYuZAOimiZA4DqC0VxDVZCTlJN8V1tZC12mDZCPUYBVzqUiKXZBp4pR353xpdLkUS49Hcb2mICGn7xbDJrnEgWQSylAu3bwuFYN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"image\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        720
+      ],
+      "id": "1048dccd-a61d-417a-a45f-10e8789ffa1c",
+      "name": "image post3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPRDnsfu8Mij7BPs9jcgRxZC8I6OgFihZBKg8mPcYFfLpSgCjcrNXwsETVYJJdRKHrrf41AbDbLrz9DHVI8j62uJSfTHD27U3p9tSgkSAZATYuZAOimiZA4DqC0VxDVZCTlJN8V1tZC12mDZCPUYBVzqUiKXZBp4pR353xpdLkUS49Hcb2mICGn7xbDJrnEgWQSylAu3bwuFYN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"video\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        496
+      ],
+      "id": "e17a4fc5-9c6a-4fc1-8e5b-cd264175da9f",
+      "name": "image post4",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only video (.mp4) and image URLs\nconst mediaUrls = urls.filter(url => url.match(/\\.(mp4|jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn mediaUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2832,
+        496
+      ],
+      "id": "7208ca73-84e1-474b-93fa-dabdc49666eb",
+      "name": "Code3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        2448
+      ],
+      "id": "cb3a4f12-cc35-44d6-8f1f-e400612a26de",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0af4dc9c-8d77-400a-834c-2c1711295cd2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "supabase",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "bd389062-edac-4900-8a85-737485e0eae1",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": ".mp4",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        416
+      ],
+      "id": "b031fa92-06a5-4515-b217-e3300f8ba08e",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "74208354-1d7b-4c42-b9ce-b55d9baa451b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": ".mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "storage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "81be162f-d111-42f5-adf1-9721563a1b58"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        144
+      ],
+      "id": "01311ac3-90bd-4d15-a356-410db80c850d",
+      "name": "Switch7",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only image URLs\nconst imageUrls = urls.filter(url => url.match(/\\.(jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn imageUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6609d590-d5bf-48d0-ae2d-8d71a25703b8",
+      "name": "image4",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only .mp4 URLs\nconst mp4Urls = urls.filter(url => url.endsWith(\".mp4\"));\n\n// Return each URL as a separate item\nreturn mp4Urls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        192
+      ],
+      "id": "958b5fb4-0524-4df9-98ae-35ab5a6f2f00",
+      "name": "Video4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        192
+      ],
+      "id": "60f9695c-d11f-45e9-9781-efb6103f47eb",
+      "name": "HTTP Request11"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d8658923-c910-452d-bafb-e3874f4c32ab",
+      "name": "HTTP Request12"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPRDnsfu8Mij7BPs9jcgRxZC8I6OgFihZBKg8mPcYFfLpSgCjcrNXwsETVYJJdRKHrrf41AbDbLrz9DHVI8j62uJSfTHD27U3p9tSgkSAZATYuZAOimiZA4DqC0VxDVZCTlJN8V1tZC12mDZCPUYBVzqUiKXZBp4pR353xpdLkUS49Hcb2mICGn7xbDJrnEgWQSylAu3bwuFYN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"image\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "24d3ac22-5994-43d6-a512-ed0976fe0548",
+      "name": "image post5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].recipient.id }}/messages?access_token=EAAWpwk48mrMBPRDnsfu8Mij7BPs9jcgRxZC8I6OgFihZBKg8mPcYFfLpSgCjcrNXwsETVYJJdRKHrrf41AbDbLrz9DHVI8j62uJSfTHD27U3p9tSgkSAZATYuZAOimiZA4DqC0VxDVZCTlJN8V1tZC12mDZCPUYBVzqUiKXZBp4pR353xpdLkUS49Hcb2mICGn7xbDJrnEgWQSylAu3bwuFYN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $('FB থেকে মেসেজ').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"message\": {\n    \"attachment\": {\n      \"type\": \"video\",\n      \"payload\": {\n        \"url\": \"{{ $json.url }}\",\n        \"is_reusable\": true\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        192
+      ],
+      "id": "ec157c01-2d90-43f8-8dd2-5fab710a0491",
+      "name": "image post6",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text from the If node output\nconst text = $json[\"output\"] || \"\";\n\n// Match all URLs in the text\nconst urlPattern = /(https?:\\/\\/[^\\s]+)/g;\nconst urls = text.match(urlPattern) || [];\n\n// Filter only video (.mp4) and image URLs\nconst mediaUrls = urls.filter(url => url.match(/\\.(mp4|jpg|jpeg|png|gif|webp)$/i));\n\n// Return each URL as a separate item\nreturn mediaUrls.map(url => ({ json: { url } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        192
+      ],
+      "id": "0d2f3313-6554-4c4b-8a87-b1d8b87df412",
+      "name": "Code4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        448
+      ],
+      "id": "0d9ce29d-1c5e-427c-b0a0-8d5fd640c177",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.output || \"\";\nconst chunkSize = 2000;\nconst items = [];\n\nlet start = 0;\nlet part = 1;\n\nwhile (start < text.length) {\n  let end = Math.min(start + chunkSize, text.length);\n\n  // Try to cut at a paragraph break if possible\n  if (end < text.length) {\n    const lastBreak = text.lastIndexOf(\"\\n\\n\", end);\n    if (lastBreak > start) {\n      end = lastBreak + 2; // include the line break\n    }\n  }\n\n  items.push({\n    json: {\n      part: part,\n      message: text.substring(start, end).trim()\n    }\n  });\n\n  start = end;\n  part++;\n}\n\nreturn items;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        1104
+      ],
+      "id": "11e73a5e-7863-4319-af08-2d5d520592b7",
+      "name": "Code5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2544,
+        7408
+      ],
+      "id": "20d7f166-523a-45ea-8d3b-36c5da5a3b19",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        2384
+      ],
+      "id": "d7bc8b92-2a54-40b0-a4c2-0ebd63ec2ae7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bea925b4-5dda-4cca-af14-f91c00a94faa",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "rightValue": false,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2096,
+        1440
+      ],
+      "id": "7324b9e3-814e-4ac1-b71d-9e0c42104bc6",
+      "name": "If7"
+    }
+  ],
+  "pinData": {
+    "If5": [
+      {
+        "json": {
+          "output": "SONY PLUS 43\" Frameless Voice Control 4K Google TV (Model: SP43SFVCGT)\n\nImage URLs:\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%201.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%202.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%203.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%204.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%205.jpeg\n\nVideo URLs:\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%201.mp4\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%202.mp4\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%203.mp4\n\nSONY PLUS 43\" Frameless Voice Control (Model: SP43SFV)\n\nImage URLs:\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%201.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%202.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%203.jpeg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%204.jpeg\n\nVideo URLs:\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%201.mp4\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%202.mp4\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%203.mp4\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%204.mp4\n\nSONY PLUS 43\" Double Glass Voice Control (Model: SP43SDV)\n\nImage URLs:\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%201.jpg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%202.jpg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%203.jpg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%204.jpg\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%205.jpg",
+          "intermediateSteps": [
+            {
+              "action": {
+                "tool": "Supabase_Vector_Store6",
+                "toolInput": {
+                  "input": "43 inch TV image and video"
+                },
+                "toolCallId": "a0b44662-c62f-41ee-a34d-2e57efaeccc2",
+                "log": "Invoking \"Supabase_Vector_Store6\" with {\"input\":\"43 inch TV image and video\"}\n[{\"functionCall\":{\"name\":\"Supabase_Vector_Store6\",\"args\":{\"input\":\"43 inch TV image and video\"}},\"thoughtSignature\":\"CuoBAVSoXO6um6NC2HnwK9qcwLNi8lPSo/vJ3NX86I0DUojTfdiAi0Yw2GA8lxQyfuLQJtGLxSxM5dGb/LztDOdOgv0teaLgLcIDEkpD7Tvs2IvzqMuHUETEqJ/8QQD/LYP1J5rGFBefLJ1mBnKhyCzsV5iapTbcGSr4Z3rEo5D6QxfubMAv2p/xepJ9WjZ2VRcJnN6GKtQGkKKb53usEBzBR7JVOT+leFz+ILbiNasWmWJ+CBluT1WN9aGIDr197kT1+UGVNd6GKrgXLcmP1t12j2RKY89T2FyoxVkpGefYrCUrkfe86qfPVS9s\"}]",
+                "messageLog": [
+                  {
+                    "lc": 1,
+                    "type": "constructor",
+                    "id": [
+                      "langchain_core",
+                      "messages",
+                      "AIMessage"
+                    ],
+                    "kwargs": {
+                      "content": [
+                        {
+                          "functionCall": {
+                            "name": "Supabase_Vector_Store6",
+                            "args": {
+                              "input": "43 inch TV image and video"
+                            }
+                          },
+                          "thoughtSignature": "CuoBAVSoXO6um6NC2HnwK9qcwLNi8lPSo/vJ3NX86I0DUojTfdiAi0Yw2GA8lxQyfuLQJtGLxSxM5dGb/LztDOdOgv0teaLgLcIDEkpD7Tvs2IvzqMuHUETEqJ/8QQD/LYP1J5rGFBefLJ1mBnKhyCzsV5iapTbcGSr4Z3rEo5D6QxfubMAv2p/xepJ9WjZ2VRcJnN6GKtQGkKKb53usEBzBR7JVOT+leFz+ILbiNasWmWJ+CBluT1WN9aGIDr197kT1+UGVNd6GKrgXLcmP1t12j2RKY89T2FyoxVkpGefYrCUrkfe86qfPVS9s"
+                        }
+                      ],
+                      "tool_calls": [
+                        {
+                          "name": "Supabase_Vector_Store6",
+                          "args": {
+                            "input": "43 inch TV image and video"
+                          },
+                          "type": "tool_call",
+                          "id": "a0b44662-c62f-41ee-a34d-2e57efaeccc2"
+                        }
+                      ],
+                      "additional_kwargs": {
+                        "finishReason": "STOP",
+                        "index": 0
+                      },
+                      "usage_metadata": {
+                        "input_tokens": 725,
+                        "output_tokens": 25,
+                        "total_tokens": 808
+                      },
+                      "invalid_tool_calls": [],
+                      "response_metadata": {
+                        "tokenUsage": {
+                          "promptTokens": 725,
+                          "completionTokens": 25,
+                          "totalTokens": 808
+                        },
+                        "finishReason": "STOP",
+                        "index": 0
+                      },
+                      "id": "run-3ff407c7-a809-497e-95ee-32ec8b31eaa7"
+                    }
+                  }
+                ]
+              },
+              "observation": "[{\"type\":\"text\",\"text\":\"{\\\"pageContent\\\":\\\"*SONY PLUS 43\\\\\\\" Frameless Voice Control 4K Google TV*  \\\\n(Model: SP43SFVCGT)\\\\n\\\\nImage URLs:\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%201.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%202.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%203.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%204.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Image%205.jpeg\\\\n\\\\nVideo URLs:\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%201.mp4\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%202.mp4\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC%20Google/43%20FVCG%20Video%203.mp4\\\",\\\"metadata\\\":{\\\"loc\\\":{\\\"lines\\\":{\\\"to\\\":9,\\\"from\\\":1}},\\\"source\\\":\\\"blob\\\",\\\"blobType\\\":\\\"application/json\\\",\\\"TV Models\\\":\\\"\\\",\\\"file_summary\\\":\\\"\\\"}}\"},{\"type\":\"text\",\"text\":\"{\\\"pageContent\\\":\\\"*SONY PLUS 43\\\\\\\" Frameless Voice Control* (Model: SP43SFV)\\\\n\\\\nImage URLs:\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%201.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%202.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%203.jpeg\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%204.jpeg\\\\n\\\\nVideo URLs:\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%201.mp4\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%202.mp4\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%203.mp4\\\\nhttps://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%204.mp4\\\",\\\"metadata\\\":{\\\"loc\\\":{\\\"lines\\\":{\\\"to\\\":17,\\\"from\\\":1}},\\\"source\\\":\\\"blob\\\",\\\"product\\\":{\\\"name\\\":\\\"43\\\\\\\" Frameless Voice Control\\\",\\\"media\\\":{\\\"images\\\":[\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%201.jpeg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%202.jpeg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%203.jpeg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20Image%204.jpeg\\\"],\\\"videos\\\":[\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%201.mp4\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%202.mp4\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%203.mp4\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20FLVC/43%20FLVC%20video%204.mp4\\\"]},\\\"model\\\":\\\"SP43SFV\\\",\\\"category\\\":\\\"TV\\\",\\\"description\\\":\\\"43-inch Frameless Voice Control TV with smart features and multimedia support.\\\"},\\\"blobType\\\":\\\"application/json\\\"}}\"},{\"type\":\"text\",\"text\":\"{\\\"pageContent\\\":\\\"SONY PLUS 43\\\\\\\" Double Glass Voice Control (Model: SP43SDV) \\\\n\\\\nImage URLs: https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%201.jpg https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%202.jpg https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%203.jpg https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%204.jpg https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%205.jpg\\\",\\\"metadata\\\":{\\\"loc\\\":{\\\"lines\\\":{\\\"to\\\":12,\\\"from\\\":1}},\\\"source\\\":\\\"blob\\\",\\\"product\\\":{\\\"name\\\":\\\"43\\\\\\\" Double Glass Voice Control\\\",\\\"media\\\":{\\\"images\\\":[\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%201.jpg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%202.jpg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%203.jpg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%204.jpg\\\",\\\"https://zwnfurtjunasyfmuutnv.supabase.co/storage/v1/object/public/image/43%20DGVC/43%20DGVC%20Image%205.jpg\\\"],\\\"videos\\\":[]},\\\"model\\\":\\\"SP43SDV\\\",\\\"category\\\":\\\"TV\\\",\\\"description\\\":\\\"43-inch Double Glass Voice Control TV with durable design and smart features.\\\"},\\\"blobType\\\":\\\"application/json\\\"}}\"}]"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input এটা webhook করার পর কাজ আছে ": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "নাম্বার সহ মেসেজ ফিল্টার করবে": {
+      "main": [
+        [
+          {
+            "node": "রিফাইন করবে",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "রিফাইন করবে": {
+      "main": [
+        [
+          {
+            "node": "নাম আর নাম্বার রিফাইন হয়ে আসবে",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error হলে রিফইন করা Info": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Success হওয়ার পর Refine ": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে ",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Success হওয়ার পর Refine ",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error হলে রিফইন করা Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere1": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini4": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store4",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store4": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Output হবে",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output হবে": {
+      "main": [
+        [
+          {
+            "node": "নাম্বার সহ মেসেজ ফিল্টার করবে",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini6": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store5",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Success হওয়ার পর Refine 1": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error হলে রিফইন করা Info1": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere3": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store5",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "নাম্বার সহ মেসেজ ফিল্টার করবে1": {
+      "main": [
+        [
+          {
+            "node": "রিফাইন করবে1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "রিফাইন করবে1": {
+      "main": [
+        [
+          {
+            "node": "নাম আর নাম্বার রিফাইন হয়ে আসবে1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Success হওয়ার পর Refine 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error হলে রিফইন করা Info1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store5": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file2": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file3": {
+      "main": [
+        [
+          {
+            "node": "Analyze image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Send a video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "Video1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Output হবে1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output হবে1": {
+      "main": [
+        [
+          {
+            "node": "নাম্বার সহ মেসেজ ফিল্টার করবে1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini7": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store6",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere4": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store6",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store6": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze image3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FB থেকে মেসেজ": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "নাম্বার সহ মেসেজ ফিল্টার করবে2": {
+      "main": [
+        [
+          {
+            "node": "রিফাইন করবে2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "রিফাইন করবে2": {
+      "main": [
+        [
+          {
+            "node": "নাম আর নাম্বার রিফাইন হয়ে আসবে2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model2": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent4": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error হলে রিফইন করা Info2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "নাম্বার সহ মেসেজ ফিল্টার করবে2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Switch5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch5": {
+      "main": [
+        [
+          {
+            "node": "Video2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "image2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video2": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "image post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "image post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error হলে রিফইন করা Info2": {
+      "main": [
+        [
+          {
+            "node": "এই sheet এ সব মেসেজ রেকর্ড হবে 4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Message a model2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request8": {
+      "main": [
+        [
+          {
+            "node": "নাম্বার সহ মেসেজ ফিল্টার করবে2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Switch6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch6": {
+      "main": [
+        [
+          {
+            "node": "Video3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "image3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video3": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request9": {
+      "main": [
+        [
+          {
+            "node": "image post4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request10": {
+      "main": [
+        [
+          {
+            "node": "image post3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Switch7",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch7": {
+      "main": [
+        [
+          {
+            "node": "Video4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "image4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video4": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request11": {
+      "main": [
+        [
+          {
+            "node": "image post6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request12": {
+      "main": [
+        [
+          {
+            "node": "image post5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "459b44e9-c457-4aa6-bf2b-0e0d23aec20b",
+  "meta": {
+    "instanceId": "0aba68288e653abf4c46147459202cb2d00919707b5efbb6da2adabf23d39b74"
+  },
+  "id": "XyeDZWm3CS8tEpi5",
+  "tags": []
+}

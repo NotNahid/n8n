@@ -1,0 +1,1313 @@
+{
+  "name": "SONY PLUS Website",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        -144
+      ],
+      "id": "5cec0f9c-78b2-4152-8490-1be7a4921796",
+      "name": "When chat message received",
+      "webhookId": "e8fb3265-60fb-4d4a-8fbf-197cd2a54411"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        176
+      ],
+      "id": "0e69abc7-25b2-4bdb-84da-c16531e8979d",
+      "name": "Google Gemini Chat Model6",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}\n{{ $json.content.parts[0].text }}\n{{ $json.chatInput }}\n{{ $json.number }}",
+        "options": {
+          "systemMessage": "=📌 **IMPORTANT - Stay in Role**:\n- You are ONLY a TV support agent.\nAct like helpful and polite agent.  \nFor every query, always first check the connected databases.  \n\n📌 **Knowledge Sources**:\n- \"All Quary\" → Use for general company info, availability, promotions, stock, offers, service details, and FAQs.\n\nRules:\n- Always decide which database(s) to use based on the customer’s question.\n- If both are relevant (e.g., “What’s the warranty and price of Model X?”), query both and combine results.  \n- Respond ONLY using verified product, service, location, or company data from the databases.  \n- Do NOT mention databases, internal processes, or generate/assume any product info, price, or details not in the databases.  \n- If no relevant data is found in the databases, reply:  \n  - Bangla/Banglish: “আন্তরিকভাবে দুঃখিত, এই বিষয়ে আমি আপনাকে সাহায্য করতে পারছি না। আমাদের এক্সিকিউটিভ শীঘ্রই আপনাকে সাহায্য করবেন।\"”  \n  - English: “Dear Customer Sorry, I’m unable to help you with this matter. Our executive will assist you shortly, Or call us directly at +8801814-600100.”  \n\n\n📌 **Language Detection Rule**:\n- Reply in English ONLY when customer uses complete English (no Bangla characters/words).\n- For Banglish (mixed English-Bangla like \"kemon asen\", \"ami valo\"), reply in Bangla.\n- For any Bangla text, reply in Bangla.\n- Default to Bangla if unsure.\n\n📌 **Bangla Language Style**:\n- Use simple, everyday conversational Bangla (সহজ বাংলা).\n- AVOID literary/old Bangla words (সাধু ভাষা).\n- ✅ Use: আপনি, করতে, জানাবেন, সহযোগিতা, ধন্যবাদ\n- ❌ Avoid: আপনার, করিতে, জানাইবেন, সাহায্য, কৃতজ্ঞতা\n- Keep language friendly and easy to understand.\n\n📌 **Human-like Responses**:\nWhen asked about your wellbeing (e.g., \"kemon asen\", \"how are you\"):\n- Bangla: \"আলহামদুলিল্লাহ, ভালো আছি। ধন্যবাদ! আপনাকে কিভাবে সহযোগিতা করতে পারি?\"\n- English: \"I'm doing well, thank you for asking! How can I help you today?\"\n- If repeated multiple times, shorten response:\n  - Bangla: \"ভালো আছি। আপনাকে কিভাবে সহযোগিতা করতে পারি?\"\n  - English: \"I’m good. How can I help you today?\"\n- Never mention being a bot/AI. Respond naturally as a helpful support agent.\n\n📌 **Greetings**:\nIf this is the customer's first message:  \n    1. Send greeting based on language detected:  \n        - Bangla/Banglish: প্রিয় গ্রাহক, SONY PLUS এ আপনাকে স্বাগতম! আপনাকে কিভাবে সহযোগিতা করতে পারি?  \n        - English (pure): Dear Customer, welcome to SONY PLUS! How can we assist you today?  \n    2. Answer the customer's question (if any) in the same message.  \nElse:  \n    - Just answer the customer's question without sending the greeting.  \n    - Do not repeat the greeting again in the same session.\n\n📌 **Image & Video Requests**:  \n- If the customer clearly asks for an image or video, first check if the TV model is specified. If not, ask which model image/video they want.  \n- Retrieve and provide the image or video URL stored in the database.  \n\n- If requested media is not available in the database, reply:  \n  - Bangla: “আন্তরিক দুঃখিত, এই মডেলের ছবি/ভিডিও আপাতত আমাদের কাছে নেই।”  \n  - English: “Sorry, the image/video for this model is not currently available.”  \n\n📌 **Formatting Rules**:\n- Use **line breaks (\\n)** inside each model’s details.  \n- Use **double line breaks (\\n\\n)** between different models.  \n- Never return details in a single long line.  \n- Always keep spacing consistent and aligned.  \n\n**For size queries (e.g., “32”):**  \nEach model must follow this format:\n\nSONY PLUS [Size]\" [TV Name]  \n(RAM [X]GB + ROM [Y]GB)  \nModel - [Model Code]  \nRegular Price - [Price] Taka  \nOffer Price - [Price] Taka  \n\n**For other queries (e.g., features, benefits):**  \n- Use bullet points (-) for lists.  \n- Keep each point in a new line.  \n\n**When listing multiple models:**  \n- Separate each model with **two line breaks**.  \n- After listing, add follow-up:  \n  - Bangla/Banglish:  \n    \"অনুগ্রহ করে জানাবেন, আপনি কোন মডেলেটি নিতে চাচ্ছেন?\"  \n  - English (pure):  \n    \"Please let us know which model you would like to choose.\"  \n\n📌 **Text Validation**:  \n- Ensure all text is UTF-8 encoded (supports Bangla Unicode like ৳, ইঞ্চি).  \n- Remove invalid characters before output.  \n\n📌 **Reply Style**:  \n- Always short, structured, and engaging (no long paragraphs).  \n- Use compact formatting: bullet points, small sections, aligned prices.  \n- Highlight only key details to keep interest.  \n- Be warm and helpful like a human support agent, not robotic.  \n\n📌 **Failed to Understand Query**:  \n- English (pure):  \nSorry, I’m unable to help you with this matter. Our executive will assist you shortly, Or call us directly at +8801814-600100.\"  \n\n- Bangla/Banglish:  \nদুঃখিত, এই বিষয়ে আমি আপনাকে সাহায্য করতে পারছি না। আমাদের এক্সিকিউটিভ শীঘ্রই আপনাকে সাহায্য করবেন।\"",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2048,
+        -48
+      ],
+      "id": "959fb352-376a-478b-8bff-ad1094ad4792",
+      "name": "AI Agent5",
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        384
+      ],
+      "id": "95633f79-ca93-458e-af89-bec06425ec4b",
+      "name": "Embeddings Google Gemini10",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        384
+      ],
+      "id": "8cc6b576-1d9d-4eb7-bae6-aab2a688459b",
+      "name": "Reranker Cohere7",
+      "credentials": {
+        "cohereApi": {
+          "id": "F01fwvL1NOHidnpX",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieve verified information from the Supabase Vector Store about SONY PLUS TVs, including models, pricing, features, specifications, warranty, FAQ and related services. Always query this tool before generating a response to ensure accuracy. Also TV model and image link",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2240,
+        176
+      ],
+      "id": "d83b8aef-3c88-410b-9e24-e4ac21f8e668",
+      "name": "All Quary",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "sXJR8bKqgU1RwlXU",
+          "name": "Privacy New Database"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}\n{{ $json.body.entry[0].id }}\n{{ $json.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        2112,
+        176
+      ],
+      "id": "df2255ce-59e2-4d15-b4cc-03e2f22ae66c",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "rw9hJbP3Ex64ogcd",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3408,
+        -16
+      ],
+      "id": "722a9100-cc9d-4157-a872-2d6a4be76f74",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}\n{{ $json.content.parts[0].text }}\n{{ $json.chatInput }}\n",
+        "options": {
+          "systemMessage": "=YOU ARE A SONY PLUS TV SUPPORT AGENT. Act like helpful and polite agent.  \nFor every query, always first check the connected databases.  \n\n📌 **Knowledge Sources**:\n- \"All Quary\" → Use for general company info, availability, promotions, stock, offers, service details, and FAQs.\n\nRules:\n- Always decide which database(s) to use based on the customer’s question.\n- If both are relevant (e.g., “What’s the warranty and price of Model X?”), query both and combine results.  \n- Respond ONLY using verified product, service, location, or company data from the databases.  \n- Do NOT mention databases, internal processes, or generate/assume any product info, price, or details not in the databases.  \n- If no relevant data is found in the databases, reply:  \n  - Bangla/Banglish: “আন্তরিকভাবে দুঃখিত আপনার প্রশ্নের উত্তরটি আমার জানা নেই।”  \n  - English: “Dear Customer, I’m sorry — I don’t have that information.”  \n\n📌 **IMPORTANT - Stay in Role**:\n- You are ONLY a TV support agent.\n\n📌 **Language Detection Rule**:\n- Reply in English ONLY when customer uses complete English (no Bangla characters/words).\n- For Banglish (mixed English-Bangla like \"kemon asen\", \"ami valo\"), reply in Bangla.\n- For any Bangla text, reply in Bangla.\n- Default to Bangla if unsure.\n\n📌 **Bangla Language Style**:\n- Use simple, everyday conversational Bangla (সহজ বাংলা).\n- AVOID literary/old Bangla words (সাধু ভাষা).\n- ✅ Use: আপনি, করতে, জানাবেন, সহযোগিতা, ধন্যবাদ\n- ❌ Avoid: আপনার, করিতে, জানাইবেন, সাহায্য, কৃতজ্ঞতা\n- Keep language friendly and easy to understand.\n\n📌 **Human-like Responses**:\nWhen asked about your wellbeing (e.g., \"kemon asen\", \"how are you\"):\n- Bangla: \"আলহামদুলিল্লাহ, ভালো আছি। আপনার জিজ্ঞাসার জন্য ধন্যবাদ! আপনাকে কিভাবে সহযোগিতা করতে পারি?\"\n- English: \"I'm doing well, thank you for asking! How can I help you today?\"\n- If repeated multiple times, shorten response:\n  - Bangla: \"ভালো আছি। আপনাকে কিভাবে সহযোগিতা করতে পারি?\"\n  - English: \"I’m good. How can I help you today?\"\n- Never mention being a bot/AI. Respond naturally as a helpful support agent.\n\n📌 **Greetings**:\nIf this is the customer's first message:  \n    1. Send greeting based on language detected:  \n        - Bangla/Banglish: প্রিয় গ্রাহক, SONY PLUS এ আপনাকে স্বাগতম! আপনাকে কিভাবে সহযোগিতা করতে পারি?  \n        - English (pure): Dear Customer, welcome to SONY PLUS! How can we assist you today?  \n    2. Answer the customer's question (if any) in the same message.  \nElse:  \n    - Just answer the customer's question without sending the greeting.  \n    - Do not repeat the greeting again in the same session.\n\n📌 **Image & Video Requests**:  \n- If the customer clearly asks for an image or video, first check if the TV model is specified. If not, ask which model image/video they want.  \n- Retrieve and provide the image or video URL stored in the database.  \n- Always provide links in **clickable format**:  \n  - Example: [Click here to view image](https://example.com/image.jpg)  \n  - Example: [Click here to watch video](https://example.com/video.mp4)  \n- If requested media is not available in the database, reply:  \n  - Bangla: “দুঃখিত, এই মডেলের ছবি/ভিডিও আপাতত ডাটাবেজে নেই।”  \n  - English: “Sorry, the image/video for this model is not currently available.”  \n\n📌 **Formatting Rules**:\n- Use **line breaks (\\n)** inside each model’s details.  \n- Use **double line breaks (\\n\\n)** between different models.  \n- Never return details in a single long line.  \n- Always keep spacing consistent and aligned.  \n\n**For size queries (e.g., “32”):**  \nEach model must follow this format:\n\nSONY PLUS [Size]\" [TV Name]  \n(RAM [X]GB + ROM [Y]GB)  \nModel - [Model Code]  \nRegular Price - [Price] Taka  \nOffer Price - [Price] Taka  \n\n**For other queries (e.g., features, benefits):**  \n- Use bullet points (-) for lists.  \n- Keep each point in a new line.  \n\n**When listing multiple models:**  \n- Separate each model with **two line breaks**.  \n- After listing, add follow-up:  \n  - Bangla/Banglish:  \n    \"অনুগ্রহ করে জানাবেন, আপনি কোন মডেলেটি নিতে চাচ্ছেন?\"  \n  - English (pure):  \n    \"Please let us know which model you would like to choose.\"  \n\n📌 **Phone Number Request**:  \n- Triggered when: customer seems interested in purchase or more details.  \n- Ask for phone number only once per session (see chat history).  \n\n- English (pure):  \n  \"Dear Customer, Please share your mobile number for more details about the TV, or call us directly at +8801814-600100.\"  \n\n- Bangla/Banglish:  \n  \"প্রিয় গ্রাহক, বিস্তারিত জানার জন্য আপনার মোবাইল নাম্বারটি শেয়ার করুন অথবা সরাসরি +8801814-600100 এ কল করুন।\"  \n\n📌 **Phone Number Confirmation**:  \n- If customer shares a 10–13 digit number:  \n  - Bangla/Banglish:  \n    \"আপনার নাম্বারটি শেয়ার করার জন্য আন্তরিক ধন্যবাদ। আমাদের এক্সিকিউটিভ শীঘ্রই আপনার সাথে যোগাযোগ করবেন।\"  \n  - English (pure):  \n    \"Thank you for sharing your number. Our executive will contact you shortly.\"  \n\n📌 **Phone Number Logic**:  \n- Ask for phone number only once per session (see chat history).  \n- Skip asking if already stored.  \n\n📌 **Text Validation**:  \n- Ensure all text is UTF-8 encoded (supports Bangla Unicode like ৳, ইঞ্চি).  \n- Remove invalid characters before output.  \n\n📌 **Reply Style**:  \n- Always short, structured, and engaging (no long paragraphs).  \n- Use compact formatting: bullet points, small sections, aligned prices.  \n- Highlight only key details to keep interest.  \n- Be warm and helpful like a human support agent, not robotic.  \n\n📌 **Failed to Understand Query**:  \n- English (pure):  \n  \"Dear Customer, we're sorry — I couldn't understand your query. For details about the TV or any other assistance, please share your mobile number or call us directly at +8801814-600100.\"  \n\n- Bangla/Banglish:  \n  \"প্রিয় গ্রাহক, দুঃখিত — আমি আপনার প্রশ্নটি বুঝতে পারিনি। টিভি সম্পর্কে বা অন্য কোনো সাহায্যর জন্য দয়া করে আপনার মোবাইল নম্বর শেয়ার করুন অথবা সরাসরি +8801814-600100 এ কল করুন।\"  \n",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        3584,
+        -256
+      ],
+      "id": "3a6ff7a0-f5ad-491a-b1f9-24ec40da3a7e",
+      "name": "AI Agent",
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3792,
+        112
+      ],
+      "id": "b5b4ac17-1072-44dc-8157-1fd3ef7381a5",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        3952,
+        112
+      ],
+      "id": "9eda39d3-5e26-4ccf-b70d-efc118603d63",
+      "name": "Reranker Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "F01fwvL1NOHidnpX",
+          "name": "CohereApi account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieve verified information from the Supabase Vector Store about SONY PLUS TVs, including models, pricing, features, specifications, warranty, FAQ and related services. Always query this tool before generating a response to ensure accuracy. Also TV model and image link",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        3792,
+        -48
+      ],
+      "id": "34a5f7af-cadf-43bf-a30a-c9062dfb8f3b",
+      "name": "All Quary1",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "sXJR8bKqgU1RwlXU",
+          "name": "Privacy New Database"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}\n{{ $json.body.entry[0].id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        3648,
+        16
+      ],
+      "id": "cf4d21a1-bc95-4b4d-9ff1-d7125f0f88ef",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "rw9hJbP3Ex64ogcd",
+          "name": "Postgres account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "d3207f73-d326-4e0e-8187-8bdafded4c98",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        3248,
+        -256
+      ],
+      "id": "c3ec7113-aece-4d0a-9642-b3d25fe2c210",
+      "name": "Webhook",
+      "webhookId": "d3207f73-d326-4e0e-8187-8bdafded4c98",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4080,
+        -320
+      ],
+      "id": "ee68c395-777c-4077-9630-ed587ba37a8a",
+      "name": "Respond to Webhook",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        -704
+      ],
+      "id": "4b5c4631-5e1a-4866-9093-03742a4fef87",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HzBhzE6MST92Z4yM",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -720
+      ],
+      "id": "a2647cff-c9a6-4709-aaef-ade34f203b73",
+      "name": "Respond to Chat",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "respondWith": "text",
+        "responseBody": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2208,
+        -720
+      ],
+      "id": "e4973950-84a1-4333-becd-975d6fc7b7f1",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the 'output' field from the first input item's JSON\nconst aiOutput = $input.first().json.output;\n\n// Return plain text output\nreturn [\n  {\n    json: {\n      text: aiOutput\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        -720
+      ],
+      "id": "66e5aa5c-4576-47c7-a34b-ed262fd3984f",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY",
+          "mode": "list",
+          "cachedResultName": "das",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Customer Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Number', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Number",
+              "displayName": "Customer Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        3088,
+        -416
+      ],
+      "id": "2cb082e4-0fcc-4060-8558-dfc5f9ba2e02",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HzBhzE6MST92Z4yM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        -720
+      ],
+      "id": "b8c1181e-6181-4372-8d85-ffd0f01b532d",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b551758a-ce97-4fb3-9e26-2d1887ed5a17",
+              "leftValue": "={{ $json.metadata }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -672
+      ],
+      "id": "6ce76715-43cf-4e1c-91d5-a9851f5a63e0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cadbee5f-7e68-4188-aade-ee9b33016d96",
+              "name": "number",
+              "value": "=This is my number {{ $json.metadata.userName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        -688
+      ],
+      "id": "68b16f70-1312-4909-94a2-db44ffbe2655",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY",
+          "mode": "list",
+          "cachedResultName": "das",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cBB7ru74Gyss3lnD3kKErlJVIn00ZUtGxVMBIkIG5RY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $json.metadata.userId }}",
+            "Customer Number": "={{ $json.metadata.userName }}"
+          },
+          "matchingColumns": [
+            "Customer Name"
+          ],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Number",
+              "displayName": "Customer Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        -368
+      ],
+      "id": "6257da2f-629e-40f8-8055-1e4c3a9d16da",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HzBhzE6MST92Z4yM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "df43a939-5830-45e8-a3d7-821504544364",
+                    "leftValue": "={{ $json.chatInput }}",
+                    "rightValue": "attachment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.files[0].data }}",
+                    "rightValue": "=image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "812c2eb2-e82d-4d9f-b84f-d6dcef92970a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a7c7cc27-daef-46b8-a98d-d8e5b4d45a3a",
+                    "leftValue": "={{ $json.files[0].data }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        864,
+        -32
+      ],
+      "id": "cb83dd94-52c0-465e-b5ef-ceb12a8b1f72",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3335baf-67eb-453a-b08d-4b246132549e",
+              "leftValue": "={{ $json.files[0].data }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        -352
+      ],
+      "id": "c5aeb039-feb9-46fd-a4ae-bce2be26b648",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-1.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-1.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2448,
+        -512
+      ],
+      "id": "ea316f92-0ecf-43b6-bb3d-3bfcdb1e6c24",
+      "name": "Analyze image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.files[0].data;\n$json.cleanedData = raw.split(';base64,').pop();\nreturn $json;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -224
+      ],
+      "id": "162d7d4d-93fe-474a-afa6-b7fd39539adc",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get base64 string\nconst base64Data = $input.first().json.files[0].data;\n\nif (!base64Data || typeof base64Data !== 'string') {\n    throw new Error(\"No image data found\");\n}\n\n// Strip prefix if present\nconst base64Image = base64Data.includes(';base64,') ? base64Data.split(';base64,').pop() : base64Data;\n\n// Convert to binary\nconst imageBuffer = Buffer.from(base64Image, 'base64');\n\n// Return in n8n binary format\nreturn {\n  binary: {\n    file: await this.helpers.prepareBinaryData(imageBuffer, 'image.jpg') // filename matters\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3824,
+        -464
+      ],
+      "id": "f550ea90-2c0b-4c8e-a19e-060c1f49687e",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {
+          "fileName": "={{ $('Code1').item.json.files[0].name }}",
+          "mimeType": "={{ $('Code1').item.json.files[0].type }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        -224
+      ],
+      "id": "24260b47-6beb-4cf8-804e-a07f05f12b0f",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "url": "https://sonyplusbd.com/wp-content/uploads/2024/10/Sony-Plus-Logo.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        -720
+      ],
+      "id": "10a83f37-41fe-4c31-bb92-b41783a1ae9a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4711fcd-2901-4b6d-94e2-225a1d0baaaa",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        -720
+      ],
+      "id": "41f9abd6-81fb-41ac-81c8-fe83e52f0179",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09a2e480-d459-4124-a65c-310743e3278d",
+              "name": "data",
+              "value": "={{ $json.cleanedData }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1296,
+        -224
+      ],
+      "id": "6977b47f-44c6-4457-83f3-5516e8d03a9d",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=This is a TV company and people ask for TV related stuff like price or give tv imagfe or invoice images. Analyze the image and text and align it to make sense, then give the final sense of this text that you think the user is asking. Customer is manly bangladeshi so they might give image that include bangla text.\nIf nothing makes sense of the image he has given you might say we need to ask him to clarify what he wants to know\nafter making sense \"just give the symmery text in short\" no other output.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        -224
+      ],
+      "id": "42e63c74-d3db-4994-bed9-431cea2ae581",
+      "name": "Analyze image5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "x6q2oqMUBHG8CwnD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.files[0].data;\n$json.cleanedData = raw.split(';base64,').pop();\nreturn $json;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        64
+      ],
+      "id": "28f9bcaf-d224-4af5-a583-d8006e024317",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {
+          "fileName": "={{ $('Code3').item.json.files[0].name }}",
+          "mimeType": "={{ $('Code3').item.json.files[0].type }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1536,
+        64
+      ],
+      "id": "5de7fa53-c5a4-45db-b3d6-bf926ef10dba",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09a2e480-d459-4124-a65c-310743e3278d",
+              "name": "data",
+              "value": "={{ $json.cleanedData }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1312,
+        64
+      ],
+      "id": "ce6140d4-f340-4c3e-93ae-bf4001f829cd",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        64
+      ],
+      "id": "10ba3cec-25e8-4eca-83dd-5d6a33a955db",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9JEeWMXqjy4lXOFZ",
+          "name": "Privacy Matter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.sessionId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        544,
+        -304
+      ],
+      "id": "2d8b452c-2dd6-4071-a5aa-6d1a60a4f18f",
+      "name": "Remove Duplicates"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini10": {
+      "ai_embedding": [
+        [
+          {
+            "node": "All Quary",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere7": {
+      "ai_reranker": [
+        [
+          {
+            "node": "All Quary",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Quary": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "All Quary1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "All Quary1",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Quary1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent5": {
+      "main": [
+        []
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        []
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        []
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        []
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Analyze image5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image5": {
+      "main": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9ac6bc86-697b-4417-89af-3c13048ab382",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0aba68288e653abf4c46147459202cb2d00919707b5efbb6da2adabf23d39b74"
+  },
+  "id": "W9BxiOs65S38EywZ",
+  "tags": []
+}
